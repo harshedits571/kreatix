@@ -78,13 +78,8 @@ export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
           ))}
         </div>
 
-        {/* Center & Edge White Fade Masks - Dissolves thumbnails into pure white canvas with ZERO box/border */}
-        <div className="hero-ref-center-fade" />
+        {/* Tight Center Radial White Fade Mask - Dissolves thumbnails only directly behind text */}
         <div className="hero-ref-center-radial" />
-        <div className="hero-ref-edge-left" />
-        <div className="hero-ref-edge-right" />
-        <div className="hero-ref-edge-top" />
-        <div className="hero-ref-edge-bottom" />
       </div>
 
       {/* Floating Center Typography & Actions Directly On Clean White Canvas (NO Box/Card/Border) */}

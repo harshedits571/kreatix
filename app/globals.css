@@ -541,14 +541,14 @@ section {
 .hero-ref-section {
   position: relative;
   width: 100%;
-  min-height: 480px;
-  height: clamp(440px, 56vh, 560px);
+  min-height: clamp(540px, 68vh, 660px);
   background: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 0;
+  padding-top: clamp(95px, 13vh, 130px);
+  padding-bottom: clamp(30px, 4.5vh, 48px);
 }
 
 /* 2-Row Background Scrolling Marquee */
@@ -560,7 +560,8 @@ section {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(12px, 2.5vh, 24px) 0;
+  padding-top: clamp(95px, 13vh, 130px);
+  padding-bottom: clamp(24px, 3.5vh, 40px);
   overflow: hidden;
   z-index: 1;
 }
@@ -607,83 +608,23 @@ section {
   transform: scale(1.03);
 }
 
-/* Seamless Horizontal & Radial White Fade Masks - Zero Card Box / Zero Border */
-.hero-ref-center-fade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 3;
-  background: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0) 18%,
-    rgba(255, 255, 255, 0.55) 28%,
-    rgba(255, 255, 255, 0.94) 38%,
-    #FFFFFF 44%,
-    #FFFFFF 56%,
-    rgba(255, 255, 255, 0.94) 62%,
-    rgba(255, 255, 255, 0.55) 72%,
-    rgba(255, 255, 255, 0) 82%,
-    rgba(255, 255, 255, 0) 100%
-  );
-}
-
+/* Tight Center Radial White Fade Mask - Dissolves thumbnails ONLY right behind text, leaves sides & adjacent thumbnails 100% visible */
 .hero-ref-center-radial {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90vw, 580px);
+  height: 100%;
   pointer-events: none;
   z-index: 3;
   background: radial-gradient(
-    ellipse 58% 92% at 50% 50%,
-    #FFFFFF 36%,
-    rgba(255, 255, 255, 0.96) 52%,
-    rgba(255, 255, 255, 0.6) 72%,
-    rgba(255, 255, 255, 0) 90%
+    ellipse 48% 58% at 50% 50%,
+    #FFFFFF 24%,
+    rgba(255, 255, 255, 0.94) 50%,
+    rgba(255, 255, 255, 0.3) 76%,
+    rgba(255, 255, 255, 0) 100%
   );
-}
-
-.hero-ref-edge-left {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: clamp(50px, 8vw, 120px);
-  background: linear-gradient(to right, #FFFFFF 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.hero-ref-edge-right {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: clamp(50px, 8vw, 120px);
-  background: linear-gradient(to left, #FFFFFF 0%, rgba(255, 255, 255, 0.8) 40%, transparent 100%);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.hero-ref-edge-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40px;
-  background: linear-gradient(to bottom, #FFFFFF 0%, transparent 100%);
-  z-index: 4;
-  pointer-events: none;
-}
-
-.hero-ref-edge-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 40px;
-  background: linear-gradient(to top, #FFFFFF 0%, transparent 100%);
-  z-index: 4;
-  pointer-events: none;
 }
 
 /* Floating Center Typography & Actions Directly On Clean White Canvas (NO Box/Card/Border) */
