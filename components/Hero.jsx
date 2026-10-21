@@ -3,17 +3,15 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 
-export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpenModal }) {
-  // Ensure robust fallback data for all 3 marquee rows
+export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
+  // Ensure robust fallback data for marquee rows
   const safeRow1 = row1 && row1.length > 0 ? row1 : [];
   const safeRow2 = row2 && row2.length > 0 ? row2 : safeRow1;
-  const safeRow3 = row3 && row3.length > 0 ? row3 : safeRow1;
 
+  // Quadruple rows for continuous seamless infinite loop
   const dupRow1 = [...safeRow1, ...safeRow1, ...safeRow1, ...safeRow1];
   const dupRow2 = [...safeRow2, ...safeRow2, ...safeRow2, ...safeRow2];
-  const dupRow3 = [...safeRow3, ...safeRow3, ...safeRow3, ...safeRow3];
 
   const handleScrollTo = (e, id) => {
     e.preventDefault();
@@ -51,104 +49,81 @@ export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpen
   };
 
   return (
-    <section className="hero-integrated-section" id="hero">
-      {/* 3-Row Background Scrolling Marquee Animation */}
-      <div className="hero-marquee-backdrop" aria-hidden="true">
-        {/* Soft edge fade overlays */}
-        <div className="hero-fade-overlay-left" />
-        <div className="hero-fade-overlay-right" />
-
-        <div className="hero-marquee-tracks">
-          {/* Row 1: Scrolling Left */}
-          <div className="hero-thumb-row row-right-to-left">
-            {dupRow1.map((item, idx) => (
-              <div 
-                className="hero-thumb-card" 
-                key={`h-r1-${item.id}-${idx}`}
-                onClick={() => handleCardClick(item)}
-              >
-                <img src={item.img} alt={item.title} loading="eager" />
-              </div>
-            ))}
-          </div>
-
-          {/* Row 2: Scrolling Right (Staggered Offset) */}
-          <div className="hero-thumb-row row-left-to-right hero-row-offset-2">
-            {dupRow2.map((item, idx) => (
-              <div 
-                className="hero-thumb-card" 
-                key={`h-r2-${item.id}-${idx}`}
-                onClick={() => handleCardClick(item)}
-              >
-                <img src={item.img} alt={item.title} loading="eager" />
-              </div>
-            ))}
-          </div>
-
-          {/* Row 3: Scrolling Left */}
-          <div className="hero-thumb-row row-right-to-left hero-row-offset-3">
-            {dupRow3.map((item, idx) => (
-              <div 
-                className="hero-thumb-card" 
-                key={`h-r3-${item.id}-${idx}`}
-                onClick={() => handleCardClick(item)}
-              >
-                <img src={item.img} alt={item.title} loading="eager" />
-              </div>
-            ))}
-          </div>
+    <section className="hero-ref-section" id="hero">
+      {/* 2-Row Background Scrolling Marquee */}
+      <div className="hero-ref-marquee-wrapper" aria-hidden="true">
+        {/* Row 1: Top scrolling row */}
+        <div className="hero-ref-track row-right-to-left">
+          {dupRow1.map((item, idx) => (
+            <div 
+              className="hero-ref-thumb" 
+              key={`h-r1-${item.id}-${idx}`}
+              onClick={() => handleCardClick(item)}
+            >
+              <img src={item.img} alt={item.title} loading="eager" />
+            </div>
+          ))}
         </div>
+
+        {/* Row 2: Bottom scrolling row (Offset) */}
+        <div className="hero-ref-track row-left-to-right hero-ref-track-offset">
+          {dupRow2.map((item, idx) => (
+            <div 
+              className="hero-ref-thumb" 
+              key={`h-r2-${item.id}-${idx}`}
+              onClick={() => handleCardClick(item)}
+            >
+              <img src={item.img} alt={item.title} loading="eager" />
+            </div>
+          ))}
+        </div>
+
+        {/* Center & Edge White Fade Masks - Dissolves thumbnails into pure white canvas with ZERO box/border */}
+        <div className="hero-ref-center-fade" />
+        <div className="hero-ref-center-radial" />
+        <div className="hero-ref-edge-left" />
+        <div className="hero-ref-edge-right" />
+        <div className="hero-ref-edge-top" />
+        <div className="hero-ref-edge-bottom" />
       </div>
 
-      {/* Center Floating Content with Radial Glass Mask */}
-      <div className="hero-center-glass-mask">
-        <motion.div 
-          className="hero-center-content"
-          initial={{ opacity: 0, y: 16 }}
+      {/* Floating Center Typography & Actions Directly On Clean White Canvas (NO Box/Card/Border) */}
+      <div className="hero-ref-content">
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="hero-ref-text-container"
         >
-          {/* 1. Top Pill Badge: 400M+ views generated (no CTR) */}
-          <div className="hero-exact-badge">
-            <span className="hero-exact-dot" />
-            <span className="hero-exact-badge-text">
-              400M+ views generated
-            </span>
-          </div>
-
-          {/* 2. Heading: Thumbnail Strategy That Gets Clicks */}
-          <h1 className="hero-compact-title">
-            Thumbnail Strategy That Gets <span className="hero-title-accent">Clicks</span>
+          {/* Main Headline - Exact matching reference typography */}
+          <h1 className="hero-ref-title">
+            Strategic<br />
+            Thumbnails That<br />
+            Turn Views Into<br />
+            <span className="hero-ref-results">Results!</span>
           </h1>
 
-          {/* 3. Small Subline: Trusted by Top Creators. Built for Results. */}
-          <p className="hero-compact-subline">
-            Trusted by Top Creators. Built for Results.
-          </p>
-
-          {/* 4. Action Buttons: Get started and portfolio */}
-          <div className="hero-compact-actions">
+          {/* Two Action Buttons: Get started (blue) & View works (white) */}
+          <div className="hero-ref-actions">
             <motion.a 
               href="#booking" 
               onClick={(e) => handleScrollTo(e, 'booking')}
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: 0.97 }}
-              className="hero-btn-primary"
+              className="hero-ref-btn-primary"
             >
-              <span>Get started</span>
-              <ArrowUpRight size={16} strokeWidth={2.5} />
+              Get started
             </motion.a>
             
             <Link 
               href="/work" 
-              className="hero-btn-secondary"
+              className="hero-ref-btn-secondary"
             >
               <motion.span
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
               >
-                <span>Portfolio</span>
+                View works
               </motion.span>
             </Link>
           </div>
