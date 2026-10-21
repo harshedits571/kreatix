@@ -6,7 +6,6 @@ import { nextStore, INITIAL_DATA } from '@/lib/store';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import ClientsMarquee from '@/components/ClientsMarquee';
-import ThumbnailMarquee from '@/components/ThumbnailMarquee';
 import WorksPortfolio from '@/components/WorksPortfolio';
 import ProcessSection from '@/components/ProcessSection';
 import BeforeAfterSection from '@/components/BeforeAfterSection';
@@ -51,14 +50,14 @@ export default function HomePage() {
   return (
     <main>
       <Navbar />
-      <Hero settings={data.settings} />
-      <ClientsMarquee clients={data.clients} />
-      <ThumbnailMarquee 
+      <Hero 
+        settings={data.settings} 
         row1={data.marqueeRow1} 
         row2={data.marqueeRow2} 
         row3={data.marqueeRow3} 
         onOpenModal={handleOpenModal} 
       />
+      <ClientsMarquee clients={data.clients} />
       <ProcessSection />
       <BeforeAfterSection items={data.beforeAfter} />
       <Testimonials testimonials={data.testimonials} />

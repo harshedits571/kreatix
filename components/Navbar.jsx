@@ -7,11 +7,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { href: '/work', label: 'Our Works' },
-  { href: '/#process', label: 'My Process' },
-  { href: '/#before-after', label: 'Before & After' },
-  { href: '/#testimonials', label: 'Testimonials' },
-  { href: '/#faq', label: 'FAQ' },
+  { href: '/', label: 'Home' },
+  { href: '/work', label: 'Portfolio' },
+  { href: '/#process', label: 'About Me' },
+  { href: '/#booking', label: 'Products' },
 ];
 
 export default function Navbar() {
@@ -118,7 +117,7 @@ export default function Navbar() {
               className="btn btn-primary nav-cta-btn"
               onClick={(e) => handleNavClick(e, '#booking')}
             >
-              <span>Book Call</span>
+              <span>Get Started</span>
               <ArrowUpRight size={15} strokeWidth={2.5} />
             </Link>
 
@@ -170,7 +169,7 @@ export default function Navbar() {
                   style={{ width: '100%', justifyContent: 'center' }}
                   onClick={(e) => handleNavClick(e, '#booking')}
                 >
-                  <span>Book Strategy Call</span>
+                  <span>Get Started</span>
                   <ArrowUpRight size={16} strokeWidth={2.5} />
                 </Link>
               </div>
