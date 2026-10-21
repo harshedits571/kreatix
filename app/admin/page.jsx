@@ -53,13 +53,25 @@ export default function AdminPage() {
   const [editingSpotlight, setEditingSpotlight] = useState(null);
   const [showAddCaseStudy, setShowAddCaseStudy] = useState(false);
   const [editingCaseStudy, setEditingCaseStudy] = useState(null);
+  const [showAddTestimonial, setShowAddTestimonial] = useState(false);
+  const [editingTestimonial, setEditingTestimonial] = useState(null);
 
   // Search filter states
   const [searchWorksQuery, setSearchWorksQuery] = useState('');
   const [searchSpotlightsQuery, setSearchSpotlightsQuery] = useState('');
   const [searchCaseStudiesQuery, setSearchCaseStudiesQuery] = useState('');
+  const [searchTestimonialsQuery, setSearchTestimonialsQuery] = useState('');
   const [searchLeadsQuery, setSearchLeadsQuery] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
+
+  // Testimonial Form State
+  const [newTestimonial, setNewTestimonial] = useState({
+    author: '',
+    channel: '',
+    avatar: '',
+    text: '',
+    rating: 5
+  });
 
   // Form States for creation
   const [newWork, setNewWork] = useState({
@@ -181,6 +193,7 @@ export default function AdminPage() {
     { id: 'works', label: 'Our Works', icon: ImageIcon, count: storeData?.works?.length || 0 },
     { id: 'marquee', label: 'Thumbnail Stream', icon: Layers, count: (storeData?.marqueeRow1?.length || 0) + (storeData?.marqueeRow2?.length || 0) },
     { id: 'before-after', label: 'Before & After', icon: Sliders, count: storeData?.beforeAfter?.length || 0 },
+    { id: 'testimonials', label: 'Testimonials', icon: MessageSquare, count: storeData?.testimonials?.length || 0 },
     { id: 'leads', label: '1-on-1 Leads', icon: Users, count: storeData?.bookings?.length || 0 },
     { id: 'settings', label: 'Settings', icon: SettingsIcon, count: null },
   ];
@@ -458,6 +471,33 @@ export default function AdminPage() {
       await nextStore.deleteBeforeAfter(id);
       setStoreData(nextStore.getSnapshot());
       showToastMsg("Comparison deleted!");
+    }
+  };
+
+  // Testimonials CRUD
+  const handleCreateTestimonial = async (e) => {
+    e.preventDefault();
+    await nextStore.addTestimonial(newTestimonial);
+    setStoreData(nextStore.getSnapshot());
+    setShowAddTestimonial(false);
+    setNewTestimonial({ author: '', channel: '', avatar: '', text: '', rating: 5 });
+    showToastMsg("New testimonial published! 🎉");
+  };
+
+  const handleUpdateTestimonial = async (e) => {
+    e.preventDefault();
+    if (!editingTestimonial) return;
+    await nextStore.updateTestimonial(editingTestimonial.id, editingTestimonial);
+    setStoreData(nextStore.getSnapshot());
+    setEditingTestimonial(null);
+    showToastMsg("Testimonial updated successfully! ✨");
+  };
+
+  const handleDeleteTestimonial = async (id) => {
+    if (confirm("Delete this creator testimonial?")) {
+      await nextStore.deleteTestimonial(id);
+      setStoreData(nextStore.getSnapshot());
+      showToastMsg("Testimonial deleted!");
     }
   };
 
@@ -789,6 +829,17 @@ export default function AdminPage() {
                 </div>
                 <div className="stat-card-icon-wrap stat-card-icon-blue">
                   <Users size={22} />
+                </div>
+              </div>
+
+              {/* Stat: Testimonials */}
+              <div className="admin-stat-card" onClick={() => setActiveTab('testimonials')} title="Click to view client testimonials">
+                <div className="stat-card-left">
+                  <h3>{storeData?.testimonials?.length || 0}</h3>
+                  <span>Client Testimonials</span>
+                </div>
+                <div className="stat-card-icon-wrap stat-card-icon-indigo">
+                  <MessageSquare size={22} />
                 </div>
               </div>
 
@@ -1569,6 +1620,119 @@ export default function AdminPage() {
               </div>
             </div>
 
+          </div>
+        )}
+
+        {/* ==========================================================================
+           TAB: TESTIMONIALS MANAGEMENT
+           ========================================================================== */}
+        {activeTab === 'testimonials' && (
+          <div className="admin-card">
+            <div className="admin-card-header">
+              <div>
+                <h2>Client Testimonials ({storeData?.testimonials?.length || 0})</h2>
+                <p style={{ fontSize: '0.84rem', color: '#64748B', marginTop: 2 }}>
+                  Manage the verified creator reviews and feedback displayed on the homepage.
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <input 
+                  type="text" 
+                  className="admin-search-input" 
+                  placeholder="Search by creator name or quote..." 
+                  value={searchTestimonialsQuery}
+                  onChange={(e) => setSearchTestimonialsQuery(e.target.value)}
+                  style={{ width: 260 }}
+                />
+                <button 
+                  type="button" 
+                  className="btn btn-primary" 
+                  onClick={() => setShowAddTestimonial(true)} 
+                  style={{ padding: '9px 18px', fontSize: '0.88rem' }}
+                >
+                  <Plus size={16} />
+                  <span>Add New Testimonial</span>
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 20, marginTop: 16 }}>
+              {(storeData?.testimonials || [])
+                .filter(t => {
+                  const q = (searchTestimonialsQuery || '').toLowerCase();
+                  return (t.author || '').toLowerCase().includes(q) || (t.text || '').toLowerCase().includes(q) || (t.channel || '').toLowerCase().includes(q);
+                })
+                .map((t, idx) => (
+                  <div 
+                    key={t.id || idx}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: 16,
+                      padding: 20,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      boxShadow: '0 4px 12px rgba(15, 23, 42, 0.04)',
+                      position: 'relative'
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                        <div style={{ display: 'flex', gap: 2, color: '#F59E0B' }}>
+                          {'★'.repeat(t.rating || 5)}
+                        </div>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, background: '#EFF6FF', color: '#2563EB', padding: '3px 8px', borderRadius: 9999 }}>
+                          #{idx + 1}
+                        </span>
+                      </div>
+
+                      <p style={{ fontSize: '0.92rem', color: '#334155', lineHeight: 1.6, fontStyle: 'italic', marginBottom: 16 }}>
+                        "{t.text}"
+                      </p>
+                    </div>
+
+                    <div style={{ paddingTop: 14, borderTop: '1px solid #F1F5F9', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                        <img 
+                          src={t.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'} 
+                          alt={t.author} 
+                          style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', border: '2px solid #E2E8F0', flexShrink: 0 }}
+                          onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'; }}
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {t.author}
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: '#0284C7', fontWeight: 600 }}>
+                            {t.channel}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+                        <button 
+                          type="button" 
+                          className="admin-action-btn" 
+                          onClick={() => setEditingTestimonial({ ...t })}
+                          title="Edit Testimonial"
+                        >
+                          <Edit3 size={15} />
+                        </button>
+                        <button 
+                          type="button" 
+                          className="admin-action-btn admin-action-btn-danger" 
+                          onClick={() => handleDeleteTestimonial(t.id)}
+                          title="Delete Testimonial"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+            </div>
           </div>
         )}
 
@@ -2739,6 +2903,136 @@ export default function AdminPage() {
               <div className="admin-modal-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => setShowAddBA(false)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Add Comparison</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================================
+         MODAL: ADD NEW TESTIMONIAL
+         ========================================================================== */}
+      {showAddTestimonial && (
+        <div className="admin-modal" onClick={() => setShowAddTestimonial(false)}>
+          <div className="admin-modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 580 }}>
+            <h3 className="admin-modal-title">Add Client Testimonial</h3>
+            <p style={{ fontSize: '0.86rem', color: '#64748B', marginTop: -14, marginBottom: 18 }}>
+              Add a verified creator testimonial to display on the homepage.
+            </p>
+
+            <form onSubmit={handleCreateTestimonial}>
+              <div className="form-row">
+                <div className="admin-form-group">
+                  <label>Creator / Channel Name</label>
+                  <input 
+                    type="text" 
+                    className="admin-input" 
+                    placeholder="e.g. Mariano Razo" 
+                    value={newTestimonial.author}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, author: e.target.value })}
+                    required 
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label>Subscriber Count / Badge</label>
+                  <input 
+                    type="text" 
+                    className="admin-input" 
+                    placeholder="e.g. 49.5M Subscribers" 
+                    value={newTestimonial.channel}
+                    onChange={(e) => setNewTestimonial({ ...newTestimonial, channel: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="admin-form-group">
+                <label>Avatar Image URL</label>
+                <input 
+                  type="url" 
+                  className="admin-input" 
+                  placeholder="https://images.unsplash.com/..." 
+                  value={newTestimonial.avatar}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, avatar: e.target.value })}
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label>Testimonial Quote / Review</label>
+                <textarea 
+                  className="admin-input" 
+                  rows={4}
+                  placeholder="Paste what the creator said about working with Aryan..." 
+                  value={newTestimonial.text}
+                  onChange={(e) => setNewTestimonial({ ...newTestimonial, text: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="admin-modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => setShowAddTestimonial(false)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Publish Testimonial</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================================
+         MODAL: EDIT TESTIMONIAL
+         ========================================================================== */}
+      {editingTestimonial && (
+        <div className="admin-modal" onClick={() => setEditingTestimonial(null)}>
+          <div className="admin-modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 580 }}>
+            <h3 className="admin-modal-title">Edit Testimonial</h3>
+            <form onSubmit={handleUpdateTestimonial}>
+              <div className="form-row">
+                <div className="admin-form-group">
+                  <label>Creator / Channel Name</label>
+                  <input 
+                    type="text" 
+                    className="admin-input" 
+                    value={editingTestimonial.author || ''}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, author: e.target.value })}
+                    required 
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label>Subscriber Count / Badge</label>
+                  <input 
+                    type="text" 
+                    className="admin-input" 
+                    value={editingTestimonial.channel || ''}
+                    onChange={(e) => setEditingTestimonial({ ...editingTestimonial, channel: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="admin-form-group">
+                <label>Avatar Image URL</label>
+                <input 
+                  type="url" 
+                  className="admin-input" 
+                  value={editingTestimonial.avatar || ''}
+                  onChange={(e) => setEditingTestimonial({ ...editingTestimonial, avatar: e.target.value })}
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label>Testimonial Quote / Review</label>
+                <textarea 
+                  className="admin-input" 
+                  rows={4}
+                  value={editingTestimonial.text || ''}
+                  onChange={(e) => setEditingTestimonial({ ...editingTestimonial, text: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="admin-modal-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => setEditingTestimonial(null)}>Cancel</button>
+                <button type="submit" className="btn btn-primary">Save Changes</button>
               </div>
             </form>
           </div>
