@@ -9,7 +9,7 @@ import { ArrowUpRight, Menu, X } from 'lucide-react';
 const NAV_ITEMS = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Portfolio' },
-  { href: '/#process', label: 'About Me' },
+  { href: '/about', label: 'About Me' },
   { href: '/#booking', label: 'Products' },
 ];
 
@@ -95,12 +95,14 @@ export default function Navbar() {
           <nav className="desktop-nav">
             <ul className="nav-links">
               {NAV_ITEMS.map((item) => {
-                const isWorkActive = item.href === '/work' && pathname === '/work';
+                const isActive = (item.href === '/' && pathname === '/') || 
+                                 (item.href === '/work' && pathname === '/work') ||
+                                 (item.href === '/about' && pathname === '/about');
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`nav-link ${isWorkActive ? 'active-page-link' : ''}`}
+                      className={`nav-link ${isActive ? 'active-page-link' : ''}`}
                       onClick={(e) => handleNavClick(e, item.href)}
                     >
                       {item.label}

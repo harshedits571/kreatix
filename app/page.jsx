@@ -54,6 +54,7 @@ export default function HomePage() {
         settings={data.settings} 
         row1={data.marqueeRow1} 
         row2={data.marqueeRow2} 
+        row3={data.marqueeRow3}
         onOpenModal={handleOpenModal} 
       />
       <ClientsMarquee clients={data.clients} />

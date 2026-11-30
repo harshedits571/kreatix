@@ -2,14 +2,12 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, Sparkles, Clock, Layers, TrendingUp, FileCheck, CalendarCheck, HelpCircle } from 'lucide-react';
+import { ChevronDown, Sparkles, Clock, Layers, TrendingUp, HelpCircle } from 'lucide-react';
 
 const FAQ_HIGHLIGHTS = {
   "f1": { icon: Clock, label: "24–48h Standard Turnaround • <12h Rush Available" },
   "f2": { icon: Layers, label: "2–3 Unique Concept Sketches • Unlimited Revisions" },
-  "f3": { icon: TrendingUp, label: "Multi-Colorway & Facial Crops for YouTube A/B Tool" },
-  "f4": { icon: FileCheck, label: "4K UHD WebP/PNG (<2MB Optimized) + Editable PSDs" },
-  "f5": { icon: CalendarCheck, label: "45-Min Live 1-on-1 Audit + Custom Packaging Blueprint" }
+  "f3": { icon: TrendingUp, label: "3 Different Concepts • Dedicated A/B Package" }
 };
 
 export default function FaqSection({ faqs = [] }) {

@@ -20,54 +20,26 @@ import { nextStore } from '@/lib/store';
 
 const DEFAULT_PLANS = [
   {
-    id: "plan-starter",
-    title: "Starter CTR Audit",
-    badge: "⚡ Quick Start",
-    duration: "30 Mins",
+    id: "plan-designer-mentorship",
+    badge: "For Designers",
+    badgeType: "designer",
+    title: "Designer Mentorship Call",
+    price: "₹699",
+    amount: 699,
+    duration: "30 Minutes · 1:1 Call",
+    description: "Personalized guidance on thumbnail designing, ideation, composition, improving design skills, portfolio building and getting clients.",
+    tagline: "Get clarity and direction to grow as a designer."
+  },
+  {
+    id: "plan-youtube-consultation",
+    badge: "For YouTube Creators",
+    badgeType: "creator",
+    title: "YouTube Packaging Consultation",
     price: "₹999",
     amount: 999,
-    popular: false,
-    tagline: "Immediate packaging diagnostic & quick CTR boost fixes.",
-    features: [
-      "30-Minute 1-on-1 screen share audit",
-      "Analysis of lowest vs highest CTR videos",
-      "2 tailored title & thumbnail frameworks",
-      "Instant Google Meet recording provided"
-    ]
-  },
-  {
-    id: "plan-pro",
-    title: "Pro Packaging Blueprint",
-    badge: "🔥 Most Popular",
-    duration: "45 Mins",
-    price: "₹1,999",
-    amount: 1999,
-    popular: true,
-    tagline: "The complete visual storytelling overhaul for high growth.",
-    features: [
-      "45-Minute deep dive channel revamp & audit",
-      "5 custom high-converting thumbnail frameworks",
-      "Competitor colorway & facial framing playbook",
-      "YouTube A/B testing test-matrix for next 5 videos",
-      "Instant Meet recording + Notion action plan"
-    ]
-  },
-  {
-    id: "plan-vip",
-    title: "VIP Scaling Sprint",
-    badge: "💎 Ultimate Value",
-    duration: "90 Mins",
-    price: "₹4,999",
-    amount: 4999,
-    popular: false,
-    tagline: "Complete channel packaging redesign & priority VIP support.",
-    features: [
-      "90-Minute intensive channel redesign sprint",
-      "10 custom viral thumbnail storyboard wireframes",
-      "Live thumbnail design breakdown in Photoshop",
-      "Priority WhatsApp access for 14 days post-call",
-      "Custom brand colorway & typography asset kit"
-    ]
+    duration: "30 Minutes · 1:1 Call",
+    description: "Personalized guidance on thumbnail strategy, video packaging, title ideas, CTR analysis and improving your overall YouTube performance.",
+    tagline: "Build better packaging and make your videos more clickable."
   }
 ];
 
@@ -209,62 +181,42 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
           <p className="section-desc">Pick the ideal packaging strategy session tailored to your channel scale and upcoming releases.</p>
         </motion.div>
 
-        {/* 3 White & Blue Strategy Call Plan Cards */}
-        <div className="plans-cards-grid">
+        {/* 2 Packages Stacked Cards as per reference */}
+        <div className="packages-stacked-container">
           {activePlans.map((plan, idx) => {
-            const isPopular = plan.popular;
+            const isCreator = plan.badgeType === 'creator' || plan.badge?.toLowerCase().includes('creator');
             return (
               <motion.div 
                 key={plan.id}
-                className={`plan-card-white ${isPopular ? 'popular' : ''}`}
-                initial={{ opacity: 0, y: 30 }}
+                className="new-package-card"
+                initial={{ opacity: 0, y: 25 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -7 }}
+                transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
               >
-                {/* Top Row: Badge & Duration */}
-                <div className="plan-card-top-row">
-                  <span className={`plan-badge-pill-white ${isPopular ? 'popular-pill' : ''}`}>
-                    {plan.badge}
-                  </span>
-                  <span className="plan-duration-pill-white">
-                    <Clock size={13} style={{ color: '#50B1FF' }} />
-                    {plan.duration}
-                  </span>
+                <div className={`new-package-badge ${isCreator ? 'badge-creator' : 'badge-designer'}`}>
+                  {plan.badge}
                 </div>
 
-                <h3 className="plan-card-title-white">{plan.title}</h3>
-                <p className="plan-card-tagline-white">{plan.tagline}</p>
+                <h3 className="new-package-title">{plan.title}</h3>
+                <div className="new-package-price">{plan.price}</div>
+                <div className="new-package-meta">{plan.duration}</div>
 
-                <div className="plan-price-row-white">
-                  <span className="plan-price-val-white">{plan.price}</span>
-                  <span className="plan-price-unit-white">/ session</span>
+                <p className="new-package-desc">{plan.description}</p>
+
+                <div className="new-package-divider" />
+
+                <div className="new-package-bottom">
+                  <span className="new-package-tagline">{plan.tagline}</span>
+                  <button 
+                    type="button" 
+                    className="new-package-cta-btn"
+                    onClick={() => handleOpenPlanModal(plan.id)}
+                  >
+                    <span>Book 1:1 Call</span>
+                    <ArrowUpRight size={15} strokeWidth={2.5} />
+                  </button>
                 </div>
-
-                {/* Features List */}
-                <ul className="plan-features-list-white">
-                  {plan.features.map((feat, fIdx) => (
-                    <li key={fIdx} className="plan-feature-item-white">
-                      <div className="feature-check-icon-white">
-                        <Check size={13} strokeWidth={3} />
-                      </div>
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Select Button: Triggers Details Popup Modal */}
-                <motion.button 
-                  type="button" 
-                  className={`plan-cta-btn ${isPopular ? 'plan-cta-btn-primary' : 'plan-cta-btn-secondary'}`}
-                  onClick={() => handleOpenPlanModal(plan.id)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span>Select This Plan</span>
-                  <ArrowUpRight size={17} strokeWidth={2.5} />
-                </motion.button>
               </motion.div>
             );
           })}

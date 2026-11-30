@@ -82,7 +82,7 @@ function SingleBeforeAfterCard({ item }) {
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -8, boxShadow: "0 28px 60px -12px rgba(80, 177, 255, 0.25)" }}
+      whileHover={{ y: -6, boxShadow: "0 24px 50px -10px rgba(80, 177, 255, 0.22)" }}
     >
       <div 
         className="ba-slider-container" 
@@ -91,8 +91,7 @@ function SingleBeforeAfterCard({ item }) {
         onTouchStart={handleTouchStart}
       >
         {/* Concept (Wireframe Underneath) */}
-        <img src={item.beforeImg} alt={`${item.title} Concept`} className="ba-image ba-image-before" loading="lazy" />
-        <span className="ba-pill-badge ba-pill-concept">SKETCH CONCEPT</span>
+        <img src={item.beforeImg} alt="Concept" className="ba-image ba-image-before" loading="lazy" />
 
         {/* Final Render (Overlaid with slider width) */}
         <div 
@@ -104,13 +103,12 @@ function SingleBeforeAfterCard({ item }) {
         >
           <img 
             src={item.afterImg} 
-            alt={`${item.title} Final`} 
+            alt="Final" 
             className="ba-image-after" 
             style={{ width: containerWidth ? `${containerWidth}px` : '100%' }}
             loading="lazy" 
           />
         </div>
-        <span className="ba-pill-badge ba-pill-final">FINAL 4K RENDER</span>
 
         {/* Handle */}
         <div 
@@ -133,35 +131,6 @@ function SingleBeforeAfterCard({ item }) {
           </motion.div>
         </div>
       </div>
-
-      <div className="ba-card-info">
-        <h4 className="ba-title">{item.title}</h4>
-        
-        {/* Quick Jump Comparison Presets */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <button 
-            className="filter-btn" 
-            style={{ padding: '3px 9px', fontSize: '0.72rem', height: 'auto', background: sliderPos <= 15 ? '#50B1FF' : 'rgba(15, 23, 42, 0.05)', color: sliderPos <= 15 ? '#FFF' : 'inherit' }}
-            onClick={(e) => { e.stopPropagation(); setSliderPos(0); }}
-          >
-            Concept
-          </button>
-          <button 
-            className="filter-btn" 
-            style={{ padding: '3px 9px', fontSize: '0.72rem', height: 'auto', background: (sliderPos > 35 && sliderPos < 65) ? '#50B1FF' : 'rgba(15, 23, 42, 0.05)', color: (sliderPos > 35 && sliderPos < 65) ? '#FFF' : 'inherit' }}
-            onClick={(e) => { e.stopPropagation(); setSliderPos(50); }}
-          >
-            50/50
-          </button>
-          <button 
-            className="filter-btn" 
-            style={{ padding: '3px 9px', fontSize: '0.72rem', height: 'auto', background: sliderPos >= 85 ? '#50B1FF' : 'rgba(15, 23, 42, 0.05)', color: sliderPos >= 85 ? '#FFF' : 'inherit' }}
-            onClick={(e) => { e.stopPropagation(); setSliderPos(100); }}
-          >
-            Final
-          </button>
-        </div>
-      </div>
     </motion.div>
   );
 }
@@ -176,10 +145,9 @@ export default function BeforeAfterSection({ items = [] }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={{ marginBottom: 36 }}
         >
-          <span className="section-badge">Concept to Reality</span>
           <h2 className="section-title">Before & <span className="highlight">After</span></h2>
-          <p className="section-desc">Swipe and slide across to reveal how rough sketches transform into hyper-polished, viral thumbnails.</p>
         </motion.div>
 
         <div className="before-after-grid" id="before-after-grid">

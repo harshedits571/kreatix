@@ -1,10 +1,14 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
 import { motion, useScroll, useSpring } from 'framer-motion';
 
 export default function SmoothScroll({ children }) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith('/admin');
+
   const [mounted, setMounted] = useState(false);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -16,6 +20,14 @@ export default function SmoothScroll({ children }) {
 
   useEffect(() => {
     setMounted(true);
+
+    if (isAdmin) {
+      if (typeof window !== 'undefined' && window.__lenis) {
+        window.__lenis.destroy();
+        window.__lenis = null;
+      }
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.05,
