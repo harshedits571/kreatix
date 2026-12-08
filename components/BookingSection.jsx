@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Check, 
@@ -9,8 +9,6 @@ import {
   ShieldCheck, 
   User, 
   Mail, 
-  Youtube, 
-  Target, 
   ArrowUpRight, 
   Zap, 
   X, 
@@ -20,54 +18,26 @@ import { nextStore } from '@/lib/store';
 
 const DEFAULT_PLANS = [
   {
-    id: "plan-starter",
-    title: "Starter CTR Audit",
-    badge: "⚡ Quick Start",
-    duration: "30 Mins",
+    id: "plan-designer-mentorship",
+    badge: "For Designers",
+    badgeType: "designer",
+    title: "Designer Mentorship Call",
+    price: "₹699",
+    amount: 699,
+    duration: "30 Minutes · 1:1 Call",
+    description: "Personalized guidance on thumbnail designing, ideation, composition, improving design skills, portfolio building and getting clients.",
+    tagline: "Get clarity and direction to grow as a designer."
+  },
+  {
+    id: "plan-youtube-consultation",
+    badge: "For YouTube Creators",
+    badgeType: "creator",
+    title: "YouTube Packaging Consultation",
     price: "₹999",
     amount: 999,
-    popular: false,
-    tagline: "Immediate packaging diagnostic & quick CTR boost fixes.",
-    features: [
-      "30-Minute 1-on-1 screen share audit",
-      "Analysis of lowest vs highest CTR videos",
-      "2 tailored title & thumbnail frameworks",
-      "Instant Google Meet recording provided"
-    ]
-  },
-  {
-    id: "plan-pro",
-    title: "Pro Packaging Blueprint",
-    badge: "🔥 Most Popular",
-    duration: "45 Mins",
-    price: "₹1,999",
-    amount: 1999,
-    popular: true,
-    tagline: "The complete visual storytelling overhaul for high growth.",
-    features: [
-      "45-Minute deep dive channel revamp & audit",
-      "5 custom high-converting thumbnail frameworks",
-      "Competitor colorway & facial framing playbook",
-      "YouTube A/B testing test-matrix for next 5 videos",
-      "Instant Meet recording + Notion action plan"
-    ]
-  },
-  {
-    id: "plan-vip",
-    title: "VIP Scaling Sprint",
-    badge: "💎 Ultimate Value",
-    duration: "90 Mins",
-    price: "₹4,999",
-    amount: 4999,
-    popular: false,
-    tagline: "Complete channel packaging redesign & priority VIP support.",
-    features: [
-      "90-Minute intensive channel redesign sprint",
-      "10 custom viral thumbnail storyboard wireframes",
-      "Live thumbnail design breakdown in Photoshop",
-      "Priority WhatsApp access for 14 days post-call",
-      "Custom brand colorway & typography asset kit"
-    ]
+    duration: "30 Minutes · 1:1 Call",
+    description: "Personalized guidance on thumbnail strategy, video packaging, title ideas, CTR analysis and improving your overall YouTube performance.",
+    tagline: "Build better packaging and make your videos more clickable."
   }
 ];
 
@@ -94,6 +64,8 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
     time: '07:00 PM IST'
   });
   const [loading, setLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
+  const paymentHandledRef = useRef(false);
 
   const selectedPlan = activePlans.find(p => p.id === selectedPlanId) || activePlans[0];
 
@@ -132,61 +104,138 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmittingRef.current || loading) return;
+    isSubmittingRef.current = true;
+    paymentHandledRef.current = false;
     setLoading(true);
+
+    const resetLock = () => {
+      isSubmittingRef.current = false;
+      setLoading(false);
+    };
+
+    const activeRazorpayKey =
+      settings?.razorpayKeyId && !settings.razorpayKeyId.includes('placeholder')
+        ? settings.razorpayKeyId
+        : (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || 'rzp_live_U9dxf2KRgz1RUz');
+
+    if (typeof window === 'undefined' || !window.Razorpay || !activeRazorpayKey) {
+      alert('Payment gateway is still loading. Please wait a moment and try again.');
+      resetLock();
+      return;
+    }
+
+    // Always create the order on the server using planId (price is verified server-side)
+    let orderData;
+    try {
+      const orderRes = await fetch('/api/razorpay/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          planId: selectedPlan.id,
+          receipt: `kreatix_${selectedPlan.id}_${Date.now()}`,
+        }),
+      });
+      orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData?.orderId) {
+        alert(orderData?.error || 'Unable to initialize payment order. Please try again.');
+        resetLock();
+        return;
+      }
+    } catch (err) {
+      alert('Network error while starting payment. Please check your connection and try again.');
+      resetLock();
+      return;
+    }
 
     const bookingPayload = {
       planId: selectedPlan.id,
-      planTitle: selectedPlan.title,
+      planTitle: orderData.planTitle || selectedPlan.title,
       planDuration: selectedPlan.duration,
       creatorName: formData.name,
       email: formData.email,
-      channelUrl: formData.channel,
-      topic: formData.topic,
+      channelUrl: formData.channel || '',
+      topic: formData.topic || 'Strategy Consultation',
       preferredDate: formData.date,
       preferredTime: formData.time,
-      amount: selectedPlan.price,
-      status: "New",
-      paymentStatus: "Completed"
+      amount: orderData.priceDisplay || selectedPlan.price,
+      status: 'New',
+      paymentStatus: 'Completed',
     };
 
-    // Razorpay Integration Hook
-    if (typeof window !== 'undefined' && window.Razorpay && settings?.razorpayKeyId && !settings.razorpayKeyId.includes('placeholder')) {
-      const options = {
-        key: settings.razorpayKeyId,
-        amount: (selectedPlan.amount || 1999) * 100,
-        currency: "INR",
-        name: `${settings?.designerName || 'Kreatix'} - ${selectedPlan.title}`,
-        description: `${selectedPlan.duration} 1-on-1 YouTube Packaging Strategy Session`,
-        image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-        handler: async function (response) {
-          bookingPayload.paymentId = response.razorpay_payment_id || `sim_${Date.now()}`;
-          bookingPayload.paymentStatus = "Completed";
+    const options = {
+      key: activeRazorpayKey,
+      amount: orderData.amount,
+      currency: orderData.currency || 'INR',
+      order_id: orderData.orderId,
+      name: `${settings?.designerName || 'Kreatix'} - ${bookingPayload.planTitle}`,
+      description: `${selectedPlan.duration} 1-on-1 YouTube Packaging Strategy Session`,
+      image: '/logo.png',
+      handler: async function (response) {
+        if (paymentHandledRef.current) return;
+        paymentHandledRef.current = true;
+
+        try {
+          const verifyRes = await fetch('/api/razorpay/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              planId: selectedPlan.id,
+            }),
+          });
+          const verifyData = await verifyRes.json();
+          if (!verifyRes.ok || !verifyData.verified) {
+            alert('Payment verification failed. Please contact support with Payment ID: ' + response.razorpay_payment_id);
+            resetLock();
+            return;
+          }
+
+          bookingPayload.paymentId = verifyData.paymentId || response.razorpay_payment_id;
+          bookingPayload.orderId = verifyData.orderId || response.razorpay_order_id;
+          bookingPayload.amount = verifyData.amount || bookingPayload.amount;
+          bookingPayload.paymentStatus = 'Completed';
+
           await nextStore.addBooking(bookingPayload);
-          setLoading(false);
+
+          // Send confirmation email to client & admin via Gmail SMTP (non-blocking)
+          fetch('/api/booking/send-confirmation', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bookingPayload),
+          }).catch((err) => console.warn('Email dispatch warning:', err?.message));
+
+          resetLock();
           setIsModalOpen(false);
           if (onBookingSuccess) onBookingSuccess(bookingPayload);
           setFormData({ name: '', email: '', channel: '', topic: '', date: '', time: '07:00 PM IST' });
-        },
-        prefill: {
-          name: formData.name,
-          email: formData.email,
-        },
-        theme: {
-          color: "#50B1FF"
+        } catch (err) {
+          alert('Network issue while verifying payment. Please contact support with Payment ID: ' + response.razorpay_payment_id);
+          resetLock();
         }
-      };
-      const rzp = new window.Razorpay(options);
-      rzp.open();
-    } else {
-      // Direct Booking Simulation & Firestore Storage
-      setTimeout(async () => {
-        await nextStore.addBooking(bookingPayload);
-        setLoading(false);
-        setIsModalOpen(false);
-        if (onBookingSuccess) onBookingSuccess(bookingPayload);
-        setFormData({ name: '', email: '', channel: '', topic: '', date: '', time: '07:00 PM IST' });
-      }, 700);
-    }
+      },
+      modal: {
+        ondismiss: function () {
+          resetLock();
+        },
+      },
+      prefill: {
+        name: formData.name,
+        email: formData.email,
+      },
+      theme: {
+        color: '#50B1FF',
+      },
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.on('payment.failed', function (response) {
+      resetLock();
+      alert(response?.error?.description || 'Payment failed. Please try again.');
+    });
+    rzp.open();
   };
 
   return (
@@ -209,62 +258,42 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
           <p className="section-desc">Pick the ideal packaging strategy session tailored to your channel scale and upcoming releases.</p>
         </motion.div>
 
-        {/* 3 White & Blue Strategy Call Plan Cards */}
-        <div className="plans-cards-grid">
+        {/* 2 Packages Stacked Cards as per reference */}
+        <div className="packages-stacked-container">
           {activePlans.map((plan, idx) => {
-            const isPopular = plan.popular;
+            const isCreator = plan.badgeType === 'creator' || plan.badge?.toLowerCase().includes('creator');
             return (
               <motion.div 
                 key={plan.id}
-                className={`plan-card-white ${isPopular ? 'popular' : ''}`}
-                initial={{ opacity: 0, y: 30 }}
+                className="new-package-card"
+                initial={{ opacity: 0, y: 25 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -7 }}
+                transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
               >
-                {/* Top Row: Badge & Duration */}
-                <div className="plan-card-top-row">
-                  <span className={`plan-badge-pill-white ${isPopular ? 'popular-pill' : ''}`}>
-                    {plan.badge}
-                  </span>
-                  <span className="plan-duration-pill-white">
-                    <Clock size={13} style={{ color: '#50B1FF' }} />
-                    {plan.duration}
-                  </span>
+                <div className={`new-package-badge ${isCreator ? 'badge-creator' : 'badge-designer'}`}>
+                  {plan.badge}
                 </div>
 
-                <h3 className="plan-card-title-white">{plan.title}</h3>
-                <p className="plan-card-tagline-white">{plan.tagline}</p>
+                <h3 className="new-package-title">{plan.title}</h3>
+                <div className="new-package-price">{plan.price}</div>
+                <div className="new-package-meta">{plan.duration}</div>
 
-                <div className="plan-price-row-white">
-                  <span className="plan-price-val-white">{plan.price}</span>
-                  <span className="plan-price-unit-white">/ session</span>
+                <p className="new-package-desc">{plan.description}</p>
+
+                <div className="new-package-divider" />
+
+                <div className="new-package-bottom">
+                  <span className="new-package-tagline">{plan.tagline}</span>
+                  <button 
+                    type="button" 
+                    className="new-package-cta-btn"
+                    onClick={() => handleOpenPlanModal(plan.id)}
+                  >
+                    <span>Book 1:1 Call</span>
+                    <ArrowUpRight size={15} strokeWidth={2.5} />
+                  </button>
                 </div>
-
-                {/* Features List */}
-                <ul className="plan-features-list-white">
-                  {plan.features.map((feat, fIdx) => (
-                    <li key={fIdx} className="plan-feature-item-white">
-                      <div className="feature-check-icon-white">
-                        <Check size={13} strokeWidth={3} />
-                      </div>
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Select Button: Triggers Details Popup Modal */}
-                <motion.button 
-                  type="button" 
-                  className={`plan-cta-btn ${isPopular ? 'plan-cta-btn-primary' : 'plan-cta-btn-secondary'}`}
-                  onClick={() => handleOpenPlanModal(plan.id)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                >
-                  <span>Select This Plan</span>
-                  <ArrowUpRight size={17} strokeWidth={2.5} />
-                </motion.button>
               </motion.div>
             );
           })}
@@ -361,40 +390,6 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
                         placeholder="creator@youtube.com" 
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        required 
-                      />
-                    </div>
-                  </div>
-
-                  <div className="modal-form-row">
-                    <div className="modal-form-group">
-                      <label className="modal-form-label" htmlFor="popup-booking-channel">
-                        <Youtube size={13} className="label-icon" />
-                        YouTube Channel Link / Handle
-                      </label>
-                      <input 
-                        type="text" 
-                        id="popup-booking-channel" 
-                        className="modal-form-input" 
-                        placeholder="https://youtube.com/@yourchannel" 
-                        value={formData.channel}
-                        onChange={(e) => setFormData({ ...formData, channel: e.target.value })}
-                        required 
-                      />
-                    </div>
-
-                    <div className="modal-form-group">
-                      <label className="modal-form-label" htmlFor="popup-booking-topic">
-                        <Target size={13} className="label-icon" />
-                        Topic / Current CTR Bottleneck
-                      </label>
-                      <input 
-                        type="text" 
-                        id="popup-booking-topic" 
-                        className="modal-form-input" 
-                        placeholder="e.g. Documentary CTR stuck at 4%" 
-                        value={formData.topic}
-                        onChange={(e) => setFormData({ ...formData, topic: e.target.value })}
                         required 
                       />
                     </div>

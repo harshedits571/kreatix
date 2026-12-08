@@ -15,6 +15,7 @@ import {
   HeartPulse, 
   Gamepad2, 
   FolderOpen,
+  Video,
   ArrowUpRight,
   ArrowRight,
   Send,
@@ -30,31 +31,32 @@ import { nextStore, INITIAL_DATA } from '@/lib/store';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LightboxModal from '@/components/LightboxModal';
-import WorkHeroSpotlight from '@/components/WorkHeroSpotlight';
+import CreatorCaseStudyWindow from '@/components/CreatorCaseStudyWindow';
 
 const CATEGORY_MAP = {
-  all: { label: 'All Designs', icon: Sparkles },
+  irl: { label: 'IRL', icon: Video },
   documentary: { label: 'Documentary', icon: Film },
   tech: { label: 'Tech', icon: Laptop },
-  travel: { label: 'Travel', icon: Compass },
-  'podcast/interviews': { label: 'Podcast/Interviews', icon: Mic },
-  podcast: { label: 'Podcast', icon: Mic },
   health: { label: 'Health', icon: HeartPulse },
-  gaming: { label: 'Gaming', icon: Gamepad2 }
+  travel: { label: 'Travel', icon: Compass },
+  podcast: { label: 'Podcast', icon: Mic },
+  'podcast/interviews': { label: 'Podcast', icon: Mic },
+  finance: { label: 'Finance', icon: TrendingUp }
 };
 
 const BASE_CATEGORIES = [
-  { id: 'all', label: 'All Designs', icon: Sparkles },
+  { id: 'IRL', label: 'IRL', icon: Video },
   { id: 'Documentary', label: 'Documentary', icon: Film },
   { id: 'Tech', label: 'Tech', icon: Laptop },
+  { id: 'Health', label: 'Health', icon: HeartPulse },
   { id: 'Travel', label: 'Travel', icon: Compass },
-  { id: 'Podcast/Interviews', label: 'Podcast/Interviews', icon: Mic },
-  { id: 'Gaming', label: 'Gaming', icon: Gamepad2 }
+  { id: 'Podcast', label: 'Podcast', icon: Mic },
+  { id: 'Finance', label: 'Finance', icon: TrendingUp }
 ];
 
 export default function WorkPage() {
   const [data, setData] = useState(INITIAL_DATA);
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('IRL');
   const [modalItem, setModalItem] = useState(null);
   const [isBookingModal, setIsBookingModal] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -89,11 +91,21 @@ export default function WorkPage() {
     setModalItem(null);
   };
 
+  const matchesCategory = (workCat, targetCat) => {
+    if (!workCat || !targetCat) return false;
+    const wc = workCat.toLowerCase().trim();
+    const tc = targetCat.toLowerCase().trim();
+    if (tc === 'podcast') return wc === 'podcast' || wc.includes('podcast');
+    if (tc === 'finance') return wc === 'finance' || wc.includes('finance');
+    if (tc === 'irl') return wc === 'irl' || wc.includes('irl');
+    return wc === tc;
+  };
+
   // Category computations
   const works = data.works || INITIAL_DATA.works;
   const workCategories = Array.from(new Set(works.map(w => w.category).filter(Boolean)));
   const extraCategories = workCategories
-    .filter(cat => !BASE_CATEGORIES.some(b => b.id.toLowerCase() === cat.toLowerCase()))
+    .filter(cat => !BASE_CATEGORIES.some(b => matchesCategory(cat, b.id)))
     .map(cat => ({
       id: cat,
       label: cat,
@@ -102,13 +114,10 @@ export default function WorkPage() {
 
   const allCategories = [...BASE_CATEGORIES, ...extraCategories];
 
-  const filteredWorks = activeCategory === 'all'
-    ? works
-    : works.filter(w => w.category.toLowerCase() === activeCategory.toLowerCase());
+  const filteredWorks = works.filter(w => matchesCategory(w.category, activeCategory));
 
   const getCategoryCount = (catId) => {
-    if (catId === 'all') return works.length;
-    return works.filter(w => w.category.toLowerCase() === catId.toLowerCase()).length;
+    return works.filter(w => matchesCategory(w.category, catId)).length;
   };
 
   const handleCheckboxToggle = (type) => {
@@ -167,57 +176,13 @@ export default function WorkPage() {
       <Navbar />
 
       {/* ==========================================================================
-         1. HERO HEADER: CLEAN EDITORIAL HEADLINE & CREDIBILITY STAT BAR
+         PORTFOLIO GALLERY
          ========================================================================== */}
-      <section className="work-page-hero">
+      <section className="work-page-hero" style={{ paddingBottom: 20 }}>
         <div className="container" style={{ maxWidth: 1240, margin: '0 auto', padding: '0 24px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           
-          {/* Top Pill Badge */}
-          <div className="work-hero-badge">
-            <span className="work-hero-badge-dot"></span>
-            <span>PROVEN PORTFOLIO • 500M+ VIEWS GENERATED</span>
-          </div>
-
-          {/* Section Main Title */}
-          <h1 className="work-hero-title">
-            Crafted for High CTR. <br className="hidden md:block" />Engineered to Dominate the Feed.
-          </h1>
-
-          <p className="work-hero-subhead">
-            Every thumbnail is a calculated balance of curiosity, emotional contrast, and instant visual hierarchy — turning impressions into millions of loyal viewers.
-          </p>
-
-          {/* Executive Studio Metric Bar */}
-          <div className="work-stats-strip">
-            <div className="work-stat-box">
-              <span className="work-stat-num">500M+</span>
-              <span className="work-stat-lbl">Total Views Driven</span>
-            </div>
-            <div className="work-stat-divider"></div>
-            <div className="work-stat-box">
-              <span className="work-stat-num accent-blue">18.4%</span>
-              <span className="work-stat-lbl">Average CTR Surge</span>
-            </div>
-            <div className="work-stat-divider"></div>
-            <div className="work-stat-box">
-              <span className="work-stat-num accent-green">Top 1%</span>
-              <span className="work-stat-lbl">Feed Suggested Rank</span>
-            </div>
-            <div className="work-stat-divider"></div>
-            <div className="work-stat-box">
-              <span className="work-stat-num">150+</span>
-              <span className="work-stat-lbl">Viral Concepts Packaged</span>
-            </div>
-          </div>
-
-          {/* Featured Case Strategy Spotlight */}
-          <WorkHeroSpotlight 
-            spotlights={data.featuredSpotlights || INITIAL_DATA.featuredSpotlights} 
-            onSelectWork={handleOpenModal} 
-          />
-
           {/* Pill Filter Tabs */}
-          <div className="filter-tabs-wrapper" style={{ marginTop: 48, marginBottom: 44 }}>
+          <div className="filter-tabs-wrapper" style={{ marginTop: 10, marginBottom: 40 }}>
             <div className="filter-tabs" role="tablist">
               {allCategories.map(cat => {
                 const isActive = activeCategory.toLowerCase() === cat.id.toLowerCase();
@@ -272,7 +237,7 @@ export default function WorkPage() {
                   style={{ gridColumn: '1/-1', textAlign: 'center', padding: '60px 20px', color: '#64748B' }}
                 >
                   <h3>No thumbnails found in this category</h3>
-                  <p style={{ marginTop: '8px' }}>Try selecting "All Designs" to explore all projects.</p>
+                  <p style={{ marginTop: '8px' }}>Try selecting another category to explore all projects.</p>
                 </motion.div>
               ) : (
                 filteredWorks.map((item, index) => (
@@ -350,96 +315,7 @@ export default function WorkPage() {
               <p className="section-desc">Direct behind-the-scenes strategy, execution, and performance breakdowns.</p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}>
-              {(data.caseStudies || INITIAL_DATA.caseStudies).map((cs, idx) => (
-                <motion.div 
-                  key={cs.id || idx}
-                  className="case-study-window"
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.6, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <div className="case-window-topbar">
-                    <div className="case-window-dots">
-                      <span className="dot dot-red"></span>
-                      <span className="dot dot-yellow"></span>
-                      <span className="dot dot-green"></span>
-                    </div>
-                    <div className="case-window-title">Case Study • {cs.creator} ({cs.subscribers || cs.niche})</div>
-                  </div>
-
-                  <div className="case-window-body">
-                    {/* Left Column: Chat Testimonials */}
-                    <div className="case-chat-column">
-                      <div className="chat-bubble-card">
-                        <div className="chat-header">
-                          <img src={cs.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'} alt={cs.creator} className="chat-avatar" />
-                          <div>
-                            <div className="chat-sender-name">
-                              {cs.creator}
-                              <CheckCircle2 size={13} color="#50B1FF" />
-                            </div>
-                            <div className="chat-sender-role">{cs.niche || 'Creator'} • {cs.subscribers || 'Partner'}</div>
-                          </div>
-                        </div>
-                        <p className="chat-text">
-                          "{cs.chatMessage1}"
-                        </p>
-                        <div className="chat-time">{cs.chatTime || 'WhatsApp'}</div>
-                      </div>
-
-                      {cs.chatMessage2 && (
-                        <div className="chat-bubble-card" style={{ marginTop: 14 }}>
-                          <p className="chat-text">
-                            "{cs.chatMessage2}"
-                          </p>
-                          <div className="chat-time">{cs.chatTime || 'WhatsApp'}</div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Right Column: YouTube Video Showcase Card OR Article Breakdown */}
-                    <div className="case-video-column">
-                      {cs.videoThumbnail ? (
-                        <div className="case-yt-card">
-                          <div className="case-yt-thumbnail">
-                            <img 
-                              src={cs.videoThumbnail} 
-                              alt={cs.videoTitle || cs.creator} 
-                            />
-                            {cs.videoDuration && <span className="yt-timestamp">{cs.videoDuration}</span>}
-                          </div>
-                          <div className="case-yt-info">
-                            <h4>{cs.videoTitle}</h4>
-                            <p className="case-yt-meta">{cs.videoViews} • {cs.videoTimeAgo} • {cs.creator}</p>
-                            <div className="case-yt-metric-strip">
-                              {cs.badgeGreen && <span className="metric-badge-green">{cs.badgeGreen}</span>}
-                              {cs.badgeBlue && <span className="metric-badge-blue">{cs.badgeBlue}</span>}
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="case-article-card">
-                          <h3 className="case-article-title">{cs.articleTitle || `${cs.creator} Case Study`}</h3>
-                          <p className="case-article-desc">
-                            {cs.articleDesc}
-                          </p>
-                          {cs.articleImage && (
-                            <div className="case-article-thumb-preview">
-                              <img 
-                                src={cs.articleImage} 
-                                alt={cs.articleTitle || cs.creator} 
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <CreatorCaseStudyWindow caseStudies={data.caseStudies || INITIAL_DATA.caseStudies} />
 
           </div>
         </section>

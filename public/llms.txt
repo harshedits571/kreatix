@@ -1,0 +1,17 @@
+# Kreatix (kreatixx.in)
+
+> Kreatix is a YouTube thumbnail design and video packaging strategy studio founded by Aryan, helping top creators generate 500M+ views through high-CTR visual storytelling.
+
+## Core Pages
+- [Home](https://kreatixx.in/): Overview of Kreatix, client proof, 3-step thumbnail process, before-and-after concept-to-final transformations, creator testimonials, and FAQs.
+- [Portfolio](https://kreatixx.in/work): Filterable showcase of high-CTR thumbnails across IRL, Documentary, Tech, Health, Travel, Podcast, and Finance niches.
+- [About Aryan](https://kreatixx.in/about): Story and methodology of Aryan — YouTube thumbnail strategist with 3–4 years of experience and 500M+ views generated.
+- [1-on-1 Strategy Call](https://kreatixx.in/call): Book a 30-minute 1-on-1 YouTube Packaging Consultation or Designer Mentorship Call with Aryan.
+
+## Services & Pricing
+- **Custom YouTube Thumbnail Design & Packaging**: End-to-end ideation, competitor gap research, storyboard sketches, and 4K high-CTR final renders (24–48h turnaround).
+- **YouTube Packaging Consultation (₹999 / 30 mins)**: 1-on-1 strategy session for YouTube creators covering thumbnail strategy, title ideas, CTR analysis, and video packaging.
+- **Designer Mentorship Call (₹699 / 30 mins)**: 1-on-1 mentorship for thumbnail designers covering ideation, composition, portfolio building, and client acquisition.
+
+## Full Documentation
+- [Complete LLM Context](https://kreatixx.in/llms-full.txt): Detailed breakdown of Kreatix's workflow, niches, creator social proof, and FAQs.

@@ -13,37 +13,48 @@ import {
   Mic, 
   HeartPulse, 
   Gamepad2, 
-  FolderOpen 
+  FolderOpen,
+  Video 
 } from 'lucide-react';
 
 const CATEGORY_MAP = {
-  all: { label: 'All Designs', icon: Sparkles },
+  irl: { label: 'IRL', icon: Video },
   documentary: { label: 'Documentary', icon: Film },
   tech: { label: 'Tech', icon: Laptop },
-  travel: { label: 'Travel', icon: Compass },
-  'podcast/interviews': { label: 'Podcast/Interviews', icon: Mic },
-  podcast: { label: 'Podcast', icon: Mic },
   health: { label: 'Health', icon: HeartPulse },
-  gaming: { label: 'Gaming', icon: Gamepad2 }
+  travel: { label: 'Travel', icon: Compass },
+  podcast: { label: 'Podcast', icon: Mic },
+  'podcast/interviews': { label: 'Podcast', icon: Mic },
+  finance: { label: 'Finance', icon: TrendingUp }
 };
 
 const BASE_CATEGORIES = [
-  { id: 'all', label: 'All Designs', icon: Sparkles },
+  { id: 'IRL', label: 'IRL', icon: Video },
   { id: 'Documentary', label: 'Documentary', icon: Film },
   { id: 'Tech', label: 'Tech', icon: Laptop },
-  { id: 'Travel', label: 'Travel', icon: Compass },
-  { id: 'Podcast/Interviews', label: 'Podcast/Interviews', icon: Mic },
   { id: 'Health', label: 'Health', icon: HeartPulse },
-  { id: 'Gaming', label: 'Gaming', icon: Gamepad2 }
+  { id: 'Travel', label: 'Travel', icon: Compass },
+  { id: 'Podcast', label: 'Podcast', icon: Mic },
+  { id: 'Finance', label: 'Finance', icon: TrendingUp }
 ];
 
 export default function WorksPortfolio({ works = [], onOpenModal }) {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeCategory, setActiveCategory] = useState('IRL');
+
+  const matchesCategory = (workCat, targetCat) => {
+    if (!workCat || !targetCat) return false;
+    const wc = workCat.toLowerCase().trim();
+    const tc = targetCat.toLowerCase().trim();
+    if (tc === 'podcast') return wc === 'podcast' || wc.includes('podcast');
+    if (tc === 'finance') return wc === 'finance' || wc.includes('finance');
+    if (tc === 'irl') return wc === 'irl' || wc.includes('irl');
+    return wc === tc;
+  };
 
   // Also include any dynamic categories from works that aren't in BASE_CATEGORIES
   const workCategories = Array.from(new Set(works.map(w => w.category).filter(Boolean)));
   const extraCategories = workCategories
-    .filter(cat => !BASE_CATEGORIES.some(b => b.id.toLowerCase() === cat.toLowerCase()))
+    .filter(cat => !BASE_CATEGORIES.some(b => matchesCategory(cat, b.id)))
     .map(cat => ({
       id: cat,
       label: cat,
@@ -52,13 +63,10 @@ export default function WorksPortfolio({ works = [], onOpenModal }) {
 
   const allCategories = [...BASE_CATEGORIES, ...extraCategories];
 
-  const filteredWorks = activeCategory === 'all'
-    ? works
-    : works.filter(w => w.category.toLowerCase() === activeCategory.toLowerCase());
+  const filteredWorks = works.filter(w => matchesCategory(w.category, activeCategory));
 
   const getCategoryCount = (catId) => {
-    if (catId === 'all') return works.length;
-    return works.filter(w => w.category.toLowerCase() === catId.toLowerCase()).length;
+    return works.filter(w => matchesCategory(w.category, catId)).length;
   };
 
   return (

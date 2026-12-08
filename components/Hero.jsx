@@ -4,14 +4,16 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 
-export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
+export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpenModal }) {
   // Ensure robust fallback data for marquee rows
   const safeRow1 = row1 && row1.length > 0 ? row1 : [];
   const safeRow2 = row2 && row2.length > 0 ? row2 : safeRow1;
+  const safeRow3 = row3 && row3.length > 0 ? row3 : safeRow1;
 
   // Quadruple rows for continuous seamless infinite loop
   const dupRow1 = [...safeRow1, ...safeRow1, ...safeRow1, ...safeRow1];
   const dupRow2 = [...safeRow2, ...safeRow2, ...safeRow2, ...safeRow2];
+  const dupRow3 = [...safeRow3, ...safeRow3, ...safeRow3, ...safeRow3];
 
   const handleScrollTo = (e, id) => {
     e.preventDefault();
@@ -50,7 +52,7 @@ export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
 
   return (
     <section className="hero-ref-section" id="hero">
-      {/* 2-Row Background Scrolling Marquee */}
+      {/* 3-Row Background Scrolling Marquee */}
       <div className="hero-ref-marquee-wrapper" aria-hidden="true">
         {/* Row 1: Top scrolling row */}
         <div className="hero-ref-track row-right-to-left">
@@ -65,12 +67,25 @@ export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
           ))}
         </div>
 
-        {/* Row 2: Bottom scrolling row (Offset) */}
+        {/* Row 2: Middle scrolling row (Offset) */}
         <div className="hero-ref-track row-left-to-right hero-ref-track-offset">
           {dupRow2.map((item, idx) => (
             <div 
               className="hero-ref-thumb" 
               key={`h-r2-${item.id}-${idx}`}
+              onClick={() => handleCardClick(item)}
+            >
+              <img src={item.img} alt={item.title} loading="eager" />
+            </div>
+          ))}
+        </div>
+
+        {/* Row 3: Bottom scrolling row (Offset) */}
+        <div className="hero-ref-track row-right-to-left hero-ref-track-offset-3">
+          {dupRow3.map((item, idx) => (
+            <div 
+              className="hero-ref-thumb" 
+              key={`h-r3-${item.id}-${idx}`}
               onClick={() => handleCardClick(item)}
             >
               <img src={item.img} alt={item.title} loading="eager" />
@@ -100,15 +115,17 @@ export default function Hero({ settings, row1 = [], row2 = [], onOpenModal }) {
 
           {/* Two Action Buttons: Get started (blue) & View works (white) */}
           <div className="hero-ref-actions">
-            <motion.a 
-              href="#booking" 
-              onClick={(e) => handleScrollTo(e, 'booking')}
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
+            <Link 
+              href="/call" 
               className="hero-ref-btn-primary"
             >
-              Get started
-            </motion.a>
+              <motion.span
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.97 }}
+              >
+                Get started
+              </motion.span>
+            </Link>
             
             <Link 
               href="/work" 

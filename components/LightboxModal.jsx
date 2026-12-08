@@ -136,7 +136,7 @@ export default function LightboxModal({ item, onClose, isBookingSuccess = false 
 
                 <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
                   <motion.a 
-                    href="#booking" 
+                    href="/call" 
                     className="btn btn-primary" 
                     onClick={onClose}
                     whileHover={{ scale: 1.04, y: -2 }}

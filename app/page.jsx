@@ -47,13 +47,31 @@ export default function HomePage() {
     setModalItem(null);
   };
 
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: (data.faqs || INITIAL_DATA.faqs || []).map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  };
+
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <Navbar />
       <Hero 
         settings={data.settings} 
         row1={data.marqueeRow1} 
         row2={data.marqueeRow2} 
+        row3={data.marqueeRow3}
         onOpenModal={handleOpenModal} 
       />
       <ClientsMarquee clients={data.clients} />
@@ -61,11 +79,6 @@ export default function HomePage() {
       <BeforeAfterSection items={data.beforeAfter} />
       <Testimonials testimonials={data.testimonials} />
       <FaqSection faqs={data.faqs} />
-      <BookingSection 
-        settings={data.settings} 
-        plans={data.strategyPlans || INITIAL_DATA.strategyPlans}
-        onBookingSuccess={handleBookingSuccess} 
-      />
       <Footer />
 
       <LightboxModal 
