@@ -50,11 +50,12 @@ const TIME_SLOTS = [
   '10:30 PM IST'
 ];
 
-export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBookingSuccess }) {
+export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookings = [], onBookingSuccess }) {
   const activePlans = (plans && plans.length > 0) ? plans : DEFAULT_PLANS;
   const [selectedPlanId, setSelectedPlanId] = useState(activePlans[1]?.id || activePlans[0]?.id);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [liveBookings, setLiveBookings] = useState(bookings);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -68,6 +69,32 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
   const paymentHandledRef = useRef(false);
 
   const selectedPlan = activePlans.find(p => p.id === selectedPlanId) || activePlans[0];
+
+  useEffect(() => {
+    setLiveBookings(bookings);
+  }, [bookings]);
+
+  const getBookedSlotsForDate = (dateStr, list = liveBookings) => {
+    if (!dateStr) return new Set();
+    const booked = new Set();
+    (list || []).forEach((b) => {
+      if (
+        b?.preferredDate === dateStr &&
+        b?.preferredTime &&
+        b?.paymentStatus === 'Completed'
+      ) {
+        booked.add(b.preferredTime);
+      }
+    });
+    return booked;
+  };
+
+  const bookedSlotsOnSelectedDate = getBookedSlotsForDate(formData.date);
+
+  const todayStr = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  })();
 
   useEffect(() => {
     setMounted(true);
@@ -100,6 +127,23 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
   const handleOpenPlanModal = (planId) => {
     setSelectedPlanId(planId);
     setIsModalOpen(true);
+
+    // Refresh latest bookings from Firestore so booked slots are up-to-date
+    const snap = nextStore.getSnapshot();
+    const currentBookings = snap?.bookings || liveBookings;
+    setLiveBookings(currentBookings);
+
+    nextStore.syncFirestore().then(() => {
+      const updated = nextStore.getSnapshot();
+      if (updated?.bookings) {
+        setLiveBookings(updated.bookings);
+        const taken = getBookedSlotsForDate(formData.date, updated.bookings);
+        if (taken.has(formData.time)) {
+          const nextFree = TIME_SLOTS.find((t) => !taken.has(t)) || '';
+          setFormData((prev) => ({ ...prev, time: nextFree }));
+        }
+      }
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -125,7 +169,13 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
       return;
     }
 
-    // Always create the order on the server using planId (price is verified server-side)
+    if (!formData.time || bookedSlotsOnSelectedDate.has(formData.time)) {
+      alert('Please select an available time slot.');
+      resetLock();
+      return;
+    }
+
+    // Always create the order on the server using planId (price & slot availability verified server-side)
     let orderData;
     try {
       const orderRes = await fetch('/api/razorpay/order', {
@@ -133,6 +183,8 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           planId: selectedPlan.id,
+          preferredDate: formData.date,
+          preferredTime: formData.time,
           receipt: `kreatix_${selectedPlan.id}_${Date.now()}`,
         }),
       });
@@ -405,8 +457,17 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
                         type="date" 
                         id="popup-booking-date" 
                         className="modal-form-input" 
+                        min={todayStr}
                         value={formData.date}
-                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                        onChange={(e) => {
+                          const newDate = e.target.value;
+                          const taken = getBookedSlotsForDate(newDate);
+                          setFormData((prev) => ({
+                            ...prev,
+                            date: newDate,
+                            time: taken.has(prev.time) ? (TIME_SLOTS.find((t) => !taken.has(t)) || '') : prev.time,
+                          }));
+                        }}
                         required 
                       />
                     </div>
@@ -418,26 +479,46 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, onBook
                       </label>
                       <div className="modal-time-slots-grid">
                         {TIME_SLOTS.map((t) => {
-                          const isSelected = formData.time === t;
+                          const isBooked = bookedSlotsOnSelectedDate.has(t);
+                          const isSelected = !isBooked && formData.time === t;
                           return (
                             <button
                               key={t}
                               type="button"
-                              onClick={() => setFormData({ ...formData, time: t })}
+                              disabled={isBooked}
+                              title={isBooked ? 'Already booked for this date' : t}
+                              onClick={() => !isBooked && setFormData({ ...formData, time: t })}
                               className={`modal-time-slot-btn ${isSelected ? 'selected' : ''}`}
+                              style={
+                                isBooked
+                                  ? {
+                                      background: '#E2E8F0',
+                                      color: '#94A3B8',
+                                      borderColor: '#CBD5E1',
+                                      opacity: 0.55,
+                                      cursor: 'not-allowed',
+                                      textDecoration: 'line-through',
+                                    }
+                                  : undefined
+                              }
                             >
                               {t}
                             </button>
                           );
                         })}
                       </div>
+                      {TIME_SLOTS.every((t) => bookedSlotsOnSelectedDate.has(t)) && (
+                        <small style={{ color: '#DC2626', fontWeight: 600, marginTop: 6, display: 'block' }}>
+                          All slots on this date are booked. Please choose another date.
+                        </small>
+                      )}
                     </div>
                   </div>
 
                   <motion.button 
                     type="submit" 
                     className="modal-submit-btn" 
-                    disabled={loading}
+                    disabled={loading || !formData.time}
                     whileHover={{ scale: 1.015, y: -2 }}
                     whileTap={{ scale: 0.985 }}
                   >

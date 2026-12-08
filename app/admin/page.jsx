@@ -60,6 +60,10 @@ export default function AdminPage() {
   const [editingFaq, setEditingFaq] = useState(null);
   const [showAddPlan, setShowAddPlan] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
+  const [meetInviteBooking, setMeetInviteBooking] = useState(null);
+  const [meetLinkInput, setMeetLinkInput] = useState('');
+  const [meetEmailMessage, setMeetEmailMessage] = useState('');
+  const [sendingMeetInvite, setSendingMeetInvite] = useState(false);
 
   // Search filter states
   const [searchWorksQuery, setSearchWorksQuery] = useState('');
@@ -720,6 +724,56 @@ export default function AdminPage() {
     await nextStore.updateBookingStatus(id, status);
     setStoreData(nextStore.getSnapshot());
     showToastMsg(`Lead status updated to ${status}`);
+  };
+
+  const openMeetInviteModal = (booking) => {
+    setMeetInviteBooking(booking);
+    setMeetLinkInput(booking.meetLink || '');
+    setMeetEmailMessage(
+      `Thank you for booking your ${booking.planTitle || '1-on-1 Strategy Call'} with Kreatix! Your session is confirmed and I'm looking forward to helping you level up your thumbnails, packaging, and CTR strategy.\n\nPlease use the Google Meet link below to join our session on ${booking.preferredDate || 'your scheduled date'} at ${booking.preferredTime || 'your scheduled time'}.`
+    );
+  };
+
+  const handleSendMeetInvite = async (e) => {
+    e.preventDefault();
+    if (!meetInviteBooking || !meetLinkInput.trim()) return;
+    setSendingMeetInvite(true);
+    try {
+      const res = await fetch('/api/booking/send-meet-invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          creatorName: meetInviteBooking.creatorName,
+          email: meetInviteBooking.email,
+          planTitle: meetInviteBooking.planTitle,
+          planDuration: meetInviteBooking.planDuration,
+          preferredDate: meetInviteBooking.preferredDate,
+          preferredTime: meetInviteBooking.preferredTime,
+          meetLink: meetLinkInput.trim(),
+          customMessage: meetEmailMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.sent) {
+        alert(data?.error || 'Failed to send Meet invite email. Check your Gmail App Password in .env.local.');
+        setSendingMeetInvite(false);
+        return;
+      }
+
+      await nextStore.updateBooking(meetInviteBooking.id, {
+        meetLink: meetLinkInput.trim(),
+        meetInviteSent: true,
+        status: 'Scheduled',
+      });
+      setStoreData(nextStore.getSnapshot());
+      const sentTo = meetInviteBooking.email;
+      setMeetInviteBooking(null);
+      setSendingMeetInvite(false);
+      showToastMsg(`Meet invite sent to ${sentTo}! 📩`);
+    } catch (err) {
+      alert('Network error sending Meet invite.');
+      setSendingMeetInvite(false);
+    }
   };
 
   // Settings save
@@ -1942,13 +1996,14 @@ export default function AdminPage() {
                       <th>Channel</th>
                       <th>Topic / Goal</th>
                       <th>Scheduled Slot</th>
+                      <th>Meet Invite</th>
                       <th>Lead Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {displayedLeads.length === 0 ? (
                       <tr>
-                        <td colSpan="6" style={{ textAlign: 'center', color: '#64748B', padding: 36 }}>
+                        <td colSpan="7" style={{ textAlign: 'center', color: '#64748B', padding: 36 }}>
                           No call inquiries logged yet. Test bookings submitted on the live site will appear here in real-time.
                         </td>
                       </tr>
@@ -1979,6 +2034,16 @@ export default function AdminPage() {
                           <td>
                             <div><strong>{b.preferredDate || 'TBD'}</strong></div>
                             <small style={{ color: '#64748B' }}>{b.preferredTime || ''}</small>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className={b.meetInviteSent ? 'btn btn-secondary' : 'btn btn-primary'}
+                              style={{ padding: '6px 12px', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
+                              onClick={() => openMeetInviteModal(b)}
+                            >
+                              {b.meetInviteSent ? 'Meet Sent ✓ (Resend)' : 'Send Meet Link'}
+                            </button>
                           </td>
                           <td>
                             <select
@@ -3909,6 +3974,87 @@ export default function AdminPage() {
               <div className="admin-modal-actions">
                 <button type="button" className="btn btn-secondary" onClick={() => setEditingTestimonial(null)}>Cancel</button>
                 <button type="submit" className="btn btn-primary">Save Changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ==========================================================================
+         MODAL: SEND GOOGLE MEET INVITE (PRESET EMAIL TEMPLATE)
+         ========================================================================== */}
+      {meetInviteBooking && (
+        <div className="admin-modal" onClick={() => !sendingMeetInvite && setMeetInviteBooking(null)}>
+          <div className="admin-modal-box" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 580 }}>
+            <h3 className="admin-modal-title">Send Google Meet Invite</h3>
+            <p style={{ fontSize: '0.86rem', color: '#64748B', marginTop: -12, marginBottom: 16 }}>
+              Sending to <strong>{meetInviteBooking.creatorName}</strong> ({meetInviteBooking.email}) &middot;{' '}
+              <strong>{meetInviteBooking.preferredDate}</strong> at <strong>{meetInviteBooking.preferredTime}</strong>
+            </p>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
+              <a
+                href="https://meet.new"
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary"
+                style={{ padding: '8px 14px', fontSize: '0.82rem' }}
+              >
+                <ExternalLink size={14} />
+                <span>Generate Instant Meet Link (meet.new)</span>
+              </a>
+              <a
+                href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+                  `Kreatix ${meetInviteBooking.planTitle || 'Strategy Call'} - ${meetInviteBooking.creatorName}`
+                )}&add=${encodeURIComponent(meetInviteBooking.email || '')}&details=${encodeURIComponent(
+                  `1-on-1 Session with Aryan (Kreatix). Scheduled for ${meetInviteBooking.preferredDate} at ${meetInviteBooking.preferredTime}.`
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-secondary"
+                style={{ padding: '8px 14px', fontSize: '0.82rem' }}
+              >
+                <Calendar size={14} />
+                <span>Open in Google Calendar</span>
+              </a>
+            </div>
+
+            <form onSubmit={handleSendMeetInvite}>
+              <div className="admin-form-group">
+                <label>Paste Google Meet Link</label>
+                <input
+                  type="url"
+                  className="admin-input"
+                  placeholder="https://meet.google.com/xxx-yyyy-zzz"
+                  value={meetLinkInput}
+                  onChange={(e) => setMeetLinkInput(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="admin-form-group">
+                <label>Preset Email Message (Editable)</label>
+                <textarea
+                  className="admin-textarea"
+                  rows={6}
+                  value={meetEmailMessage}
+                  onChange={(e) => setMeetEmailMessage(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="admin-modal-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={sendingMeetInvite}
+                  onClick={() => setMeetInviteBooking(null)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={sendingMeetInvite}>
+                  {sendingMeetInvite ? 'Sending Invite...' : 'Send Meet Invite Email 📩'}
+                </button>
               </div>
             </form>
           </div>

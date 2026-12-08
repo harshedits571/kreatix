@@ -39,6 +39,7 @@ export default function CallPage() {
         <BookingSection 
           settings={data.settings} 
           plans={data.strategyPlans || INITIAL_DATA.strategyPlans}
+          bookings={data.bookings || []}
           onBookingSuccess={handleBookingSuccess} 
         />
       </div>
