@@ -21,7 +21,8 @@ export default function SmoothScroll({ children }) {
   useEffect(() => {
     setMounted(true);
 
-    if (isAdmin) {
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    if (isAdmin || isMac) {
       if (typeof window !== 'undefined' && window.__lenis) {
         window.__lenis.destroy();
         window.__lenis = null;

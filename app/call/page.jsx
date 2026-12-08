@@ -10,16 +10,30 @@ import LightboxModal from '@/components/LightboxModal';
 
 export default function CallPage() {
   const [data, setData] = useState(INITIAL_DATA);
+  const [isLoadingPlans, setIsLoadingPlans] = useState(true);
   const [modalItem, setModalItem] = useState(null);
   const [isBookingModal, setIsBookingModal] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const snap = nextStore.getSnapshot();
     if (snap) setData(snap);
 
-    nextStore.syncFirestore().then(() => {
-      setData(nextStore.getSnapshot());
-    });
+    nextStore.syncFirestore()
+      .then(() => {
+        if (active) {
+          setData(nextStore.getSnapshot());
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoadingPlans(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleBookingSuccess = (booking) => {
@@ -40,6 +54,7 @@ export default function CallPage() {
           settings={data.settings} 
           plans={data.strategyPlans || INITIAL_DATA.strategyPlans}
           bookings={data.bookings || []}
+          isLoadingPlans={isLoadingPlans}
           onBookingSuccess={handleBookingSuccess} 
         />
       </div>

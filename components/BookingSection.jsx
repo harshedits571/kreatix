@@ -50,7 +50,7 @@ const TIME_SLOTS = [
   '10:30 PM IST'
 ];
 
-export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookings = [], onBookingSuccess }) {
+export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookings = [], isLoadingPlans = false, onBookingSuccess }) {
   const activePlans = (plans && plans.length > 0) ? plans : DEFAULT_PLANS;
   const [selectedPlanId, setSelectedPlanId] = useState(activePlans[1]?.id || activePlans[0]?.id);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -252,12 +252,16 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
 
           await nextStore.addBooking(bookingPayload);
 
-          // Send confirmation email to client & admin via Gmail SMTP (non-blocking)
-          fetch('/api/booking/send-confirmation', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(bookingPayload),
-          }).catch((err) => console.warn('Email dispatch warning:', err?.message));
+          // Send confirmation email to client & admin via Gmail SMTP
+          try {
+            await fetch('/api/booking/send-confirmation', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(bookingPayload),
+            });
+          } catch (err) {
+            console.warn('Email dispatch warning:', err?.message);
+          }
 
           resetLock();
           setIsModalOpen(false);
@@ -312,7 +316,28 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
 
         {/* 2 Packages Stacked Cards as per reference */}
         <div className="packages-stacked-container">
-          {activePlans.map((plan, idx) => {
+          {isLoadingPlans ? (
+            [0, 1].map((idx) => (
+              <div
+                key={idx}
+                className="new-package-card"
+                style={{ minHeight: 170, opacity: 0.7 }}
+                aria-busy="true"
+              >
+                <div style={{ flex: 1 }}>
+                  <div style={{ width: 120, height: 22, borderRadius: 999, background: '#E2E8F0', marginBottom: 14 }} />
+                  <div style={{ width: '65%', height: 26, borderRadius: 8, background: '#E2E8F0', marginBottom: 12 }} />
+                  <div style={{ width: '90%', height: 14, borderRadius: 6, background: '#F1F5F9', marginBottom: 8 }} />
+                  <div style={{ width: '55%', height: 14, borderRadius: 6, background: '#F1F5F9' }} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
+                  <div style={{ width: 90, height: 34, borderRadius: 8, background: '#E2E8F0', marginBottom: 14 }} />
+                  <div style={{ width: 150, height: 44, borderRadius: 12, background: '#E2E8F0' }} />
+                </div>
+              </div>
+            ))
+          ) : (
+            activePlans.map((plan, idx) => {
             const isCreator = plan.badgeType === 'creator' || plan.badge?.toLowerCase().includes('creator');
             return (
               <motion.div 
@@ -348,7 +373,8 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
                 </div>
               </motion.div>
             );
-          })}
+          })
+          )}
         </div>
 
       </div>

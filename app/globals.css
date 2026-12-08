@@ -171,37 +171,38 @@ body {
 .glow-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(120px);
-  opacity: 0.55;
+  opacity: 0.75;
   animation: floatOrb 22s infinite ease-in-out alternate;
+  will-change: transform;
+  transform: translateZ(0);
   pointer-events: none;
 }
 
 .orb-1 {
-  width: 650px;
-  height: 650px;
-  background: rgba(80, 177, 255, 0.18);
-  top: -10%;
-  left: -5%;
+  width: 720px;
+  height: 720px;
+  background: radial-gradient(circle, rgba(80, 177, 255, 0.18) 0%, rgba(80, 177, 255, 0) 68%);
+  top: -12%;
+  left: -8%;
 }
 
 .orb-2 {
-  width: 550px;
-  height: 550px;
-  background: rgba(80, 177, 255, 0.15);
-  bottom: -10%;
-  right: -5%;
+  width: 620px;
+  height: 620px;
+  background: radial-gradient(circle, rgba(80, 177, 255, 0.15) 0%, rgba(80, 177, 255, 0) 68%);
+  bottom: -12%;
+  right: -8%;
   animation-delay: -6s;
 }
 
 .orb-3 {
-  width: 750px;
-  height: 750px;
-  background: rgba(80, 177, 255, 0.10);
-  top: 35%;
-  left: 30%;
+  width: 820px;
+  height: 820px;
+  background: radial-gradient(circle, rgba(80, 177, 255, 0.10) 0%, rgba(80, 177, 255, 0) 68%);
+  top: 30%;
+  left: 25%;
   animation-delay: -12s;
-  opacity: 0.35;
+  opacity: 0.55;
 }
 
 .grid-overlay {

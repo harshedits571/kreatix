@@ -11,18 +11,37 @@ function escapeHtml(str = '') {
     .replace(/'/g, '&#39;');
 }
 
+export async function GET() {
+  const gmailUser = (process.env.GMAIL_USER || '').replace(/^["']|["']$/g, '').trim();
+  const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+  if (!gmailUser || !gmailAppPassword) {
+    return Response.json({ ok: false, error: 'GMAIL_USER or GMAIL_APP_PASSWORD is missing in environment variables.' }, { status: 500 });
+  }
+  try {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      family: 4,
+      auth: { user: gmailUser, pass: gmailAppPassword },
+    });
+    await transporter.verify();
+    return Response.json({ ok: true, user: gmailUser });
+  } catch (err) {
+    return Response.json({ ok: false, user: gmailUser, error: err?.message || 'SMTP verification failed' }, { status: 500 });
+  }
+}
+
 export async function POST(request) {
   try {
     const booking = await request.json();
 
-    const gmailUser = (process.env.GMAIL_USER || '').trim();
-    const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
-    const adminEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || gmailUser).trim();
+    const gmailUser = (process.env.GMAIL_USER || '').replace(/^["']|["']$/g, '').trim();
+    const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/^["']|["']$/g, '').replace(/\s+/g, '');
+    const adminEmail = (process.env.ADMIN_NOTIFICATION_EMAIL || gmailUser).replace(/^["']|["']$/g, '').trim();
 
     if (!gmailUser || !gmailAppPassword || gmailUser.includes('your-email') || gmailAppPassword.includes('your-16-char')) {
       return Response.json(
-        { sent: false, skipped: true, error: 'Gmail credentials not configured in .env.local' },
-        { status: 200 }
+        { sent: false, skipped: true, error: 'Gmail credentials not configured in environment variables' },
+        { status: 500 }
       );
     }
 
@@ -43,9 +62,8 @@ export async function POST(request) {
     }
 
     const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
+      service: 'gmail',
+      family: 4,
       auth: {
         user: gmailUser,
         pass: gmailAppPassword,

@@ -24,8 +24,8 @@ export async function POST(request) {
       customMessage = '',
     } = await request.json();
 
-    const gmailUser = (process.env.GMAIL_USER || '').trim();
-    const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+    const gmailUser = (process.env.GMAIL_USER || '').replace(/^["']|["']$/g, '').trim();
+    const gmailAppPassword = (process.env.GMAIL_APP_PASSWORD || '').replace(/^["']|["']$/g, '').replace(/\s+/g, '');
 
     if (!gmailUser || !gmailAppPassword) {
       return Response.json(
@@ -42,9 +42,8 @@ export async function POST(request) {
     }
 
     const transporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
-      port: 465,
-      secure: true,
+      service: 'gmail',
+      family: 4,
       auth: {
         user: gmailUser,
         pass: gmailAppPassword,
