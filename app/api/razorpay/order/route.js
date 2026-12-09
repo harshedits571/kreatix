@@ -58,6 +58,7 @@ export async function POST(request) {
       body: JSON.stringify({
         amount: plan.amountInPaise,
         currency: 'INR',
+        payment_capture: 1,
         receipt: receipt || `kreatix_${plan.id}_${Date.now()}`,
         notes: {
           planId: plan.id,

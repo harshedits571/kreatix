@@ -215,6 +215,41 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
       paymentStatus: 'Completed',
     };
 
+    let statusPollTimer = null;
+    const stopPolling = () => {
+      if (statusPollTimer) {
+        clearInterval(statusPollTimer);
+        statusPollTimer = null;
+      }
+    };
+
+    const finalizeBooking = async ({ paymentId, orderId, amount }) => {
+      stopPolling();
+      bookingPayload.paymentId = paymentId;
+      bookingPayload.orderId = orderId;
+      bookingPayload.amount = amount || bookingPayload.amount;
+      bookingPayload.paymentStatus = 'Completed';
+
+      await nextStore.addBooking(bookingPayload);
+
+      try {
+        await fetch('/api/booking/send-confirmation', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bookingPayload),
+        });
+      } catch (err) {
+        console.warn('Email dispatch warning:', err?.message);
+      }
+
+      resetLock();
+      setIsModalOpen(false);
+      if (onBookingSuccess) onBookingSuccess(bookingPayload);
+      setFormData({ name: '', email: '', channel: '', topic: '', date: '', time: '07:00 PM IST' });
+    };
+
+    let rzpInstance = null;
+
     const options = {
       key: activeRazorpayKey,
       amount: orderData.amount,
@@ -226,6 +261,7 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
       handler: async function (response) {
         if (paymentHandledRef.current) return;
         paymentHandledRef.current = true;
+        stopPolling();
 
         try {
           const verifyRes = await fetch('/api/razorpay/verify', {
@@ -245,28 +281,11 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
             return;
           }
 
-          bookingPayload.paymentId = verifyData.paymentId || response.razorpay_payment_id;
-          bookingPayload.orderId = verifyData.orderId || response.razorpay_order_id;
-          bookingPayload.amount = verifyData.amount || bookingPayload.amount;
-          bookingPayload.paymentStatus = 'Completed';
-
-          await nextStore.addBooking(bookingPayload);
-
-          // Send confirmation email to client & admin via Gmail SMTP
-          try {
-            await fetch('/api/booking/send-confirmation', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(bookingPayload),
-            });
-          } catch (err) {
-            console.warn('Email dispatch warning:', err?.message);
-          }
-
-          resetLock();
-          setIsModalOpen(false);
-          if (onBookingSuccess) onBookingSuccess(bookingPayload);
-          setFormData({ name: '', email: '', channel: '', topic: '', date: '', time: '07:00 PM IST' });
+          await finalizeBooking({
+            paymentId: verifyData.paymentId || response.razorpay_payment_id,
+            orderId: verifyData.orderId || response.razorpay_order_id,
+            amount: verifyData.amount || bookingPayload.amount,
+          });
         } catch (err) {
           alert('Network issue while verifying payment. Please contact support with Payment ID: ' + response.razorpay_payment_id);
           resetLock();
@@ -274,6 +293,7 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
       },
       modal: {
         ondismiss: function () {
+          stopPolling();
           resetLock();
         },
       },
@@ -286,12 +306,43 @@ export default function BookingSection({ settings, plans = DEFAULT_PLANS, bookin
       },
     };
 
-    const rzp = new window.Razorpay(options);
-    rzp.on('payment.failed', function (response) {
+    rzpInstance = new window.Razorpay(options);
+    rzpInstance.on('payment.failed', function (response) {
+      stopPolling();
       resetLock();
       alert(response?.error?.description || 'Payment failed. Please try again.');
     });
-    rzp.open();
+    rzpInstance.open();
+
+    // Backup poll in case Razorpay UPI QR popup stays stuck after phone payment succeeds
+    statusPollTimer = setInterval(async () => {
+      if (paymentHandledRef.current) {
+        stopPolling();
+        return;
+      }
+      try {
+        const res = await fetch(
+          `/api/razorpay/order-status?orderId=${encodeURIComponent(orderData.orderId)}&planId=${encodeURIComponent(selectedPlan.id)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.paid && !paymentHandledRef.current) {
+          paymentHandledRef.current = true;
+          stopPolling();
+          try {
+            if (rzpInstance && typeof rzpInstance.close === 'function') {
+              rzpInstance.close();
+            }
+          } catch { }
+          await finalizeBooking({
+            paymentId: data.paymentId,
+            orderId: data.orderId,
+            amount: data.amount,
+          });
+        }
+      } catch { }
+    }, 4000);
   };
 
   return (
