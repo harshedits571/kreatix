@@ -105,57 +105,14 @@ export default function LightboxModal({ item, onClose, isBookingSuccess = false 
               </motion.button>
             </div>
           ) : (
-            <>
-              <div style={{ position: 'relative', overflow: 'hidden' }}>
-                <img src={item.image} alt={item.title} className="modal-hero-img" />
-              </div>
-
-              <div className="modal-body">
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <img 
-                      src={item.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80'} 
-                      alt={item.creator}
-                      style={{ width: 46, height: 46, borderRadius: '50%', border: '2px solid #50B1FF' }} 
-                    />
-                    <div>
-                      <h4 style={{ fontSize: '1.15rem', fontWeight: 700 }}>{item.creator || 'Featured Project'}</h4>
-                      <p style={{ fontSize: '0.85rem', color: '#50B1FF', fontWeight: 600 }}>{item.handle || '@YouTubeCreator'}</p>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', gap: 10 }}>
-                    <span className="badge-views">{item.views || '10M+ Views'}</span>
-                    <span className="badge-category">{item.category}</span>
-                  </div>
-                </div>
-
-                <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: 12, color: '#0A0F1D' }}>{item.title}</h2>
-                <p style={{ fontSize: '1rem', color: '#475569', lineHeight: 1.65, marginBottom: 24 }}>
-                  {item.description || 'Custom composition built with dynamic color contrast, facial psychology framing, and high-impact focal points engineered for maximum CTR boost.'}
-                </p>
-
-                <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-                  <motion.a 
-                    href="/call" 
-                    className="btn btn-primary" 
-                    onClick={onClose}
-                    whileHover={{ scale: 1.04, y: -2 }}
-                    whileTap={{ scale: 0.96 }}
-                  >
-                    <span>Get Similar High-CTR Thumbnail</span>
-                    <ArrowUpRight size={16} strokeWidth={2.5} />
-                  </motion.a>
-                  <motion.button 
-                    className="btn btn-secondary" 
-                    onClick={onClose}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                  >
-                    Close Preview
-                  </motion.button>
-                </div>
-              </div>
-            </>
+            <div style={{ position: 'relative', overflow: 'hidden', background: '#0F172A' }}>
+              <img
+                src={item.image}
+                alt={item.title || 'Thumbnail preview'}
+                className="modal-hero-img"
+                style={{ width: '100%', height: 'auto', maxHeight: '85vh', objectFit: 'contain', display: 'block' }}
+              />
+            </div>
           )}
         </motion.div>
       </motion.div>
