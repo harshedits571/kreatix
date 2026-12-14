@@ -134,7 +134,7 @@ export default function Testimonials({ testimonials = [] }) {
           <motion.div 
             className="testimonials-slide-track"
             ref={trackRef}
-            style={{ x }}
+            style={{ x, willChange: 'transform' }}
           >
             {loopedList.map((item, idx) => (
               <motion.div 

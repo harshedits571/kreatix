@@ -279,9 +279,9 @@ a {
   max-width: calc(100% - 32px);
   padding: 10px 24px;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--border-radius-full);
   box-shadow:
@@ -294,9 +294,9 @@ a {
 
 .navbar.scrolled {
   top: 12px;
-  background: rgba(255, 255, 255, 0.88);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
-  backdrop-filter: blur(24px) saturate(190%);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   box-shadow: 0 20px 48px -10px rgba(80, 177, 255, 0.18), 0 6px 18px -4px rgba(15, 23, 42, 0.08);
   padding: 8px 22px;
 }

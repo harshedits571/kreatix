@@ -633,7 +633,7 @@ export default function AdminPage() {
   };
 
   // Marquee CRUD
-  const handleCreateMarquee = (e) => {
+  const handleCreateMarquee = async (e) => {
     e.preventDefault();
     const newItem = { id: "m_" + Date.now(), title: newMarquee.title, img: newMarquee.img };
     if (!nextStore.data.marqueeRow1) nextStore.data.marqueeRow1 = [];
@@ -647,19 +647,19 @@ export default function AdminPage() {
     } else {
       nextStore.data.marqueeRow3.push(newItem);
     }
-    nextStore.saveLocal();
+    await nextStore.saveMarqueeRows();
     setStoreData(nextStore.getSnapshot());
     setShowAddMarquee(false);
     setNewMarquee({ row: '1', title: '', img: '' });
     showToastMsg("Slide added to marquee stream!");
   };
 
-  const handleDeleteMarquee = (rowNum, idx) => {
+  const handleDeleteMarquee = async (rowNum, idx) => {
     if (confirm("Remove slide from marquee?")) {
       if (rowNum === 1 && nextStore.data.marqueeRow1) nextStore.data.marqueeRow1.splice(idx, 1);
       else if (rowNum === 2 && nextStore.data.marqueeRow2) nextStore.data.marqueeRow2.splice(idx, 1);
       else if (rowNum === 3 && nextStore.data.marqueeRow3) nextStore.data.marqueeRow3.splice(idx, 1);
-      nextStore.saveLocal();
+      await nextStore.saveMarqueeRows();
       setStoreData(nextStore.getSnapshot());
       showToastMsg("Slide removed!");
     }
