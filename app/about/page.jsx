@@ -63,24 +63,27 @@ function FeedGrayCard({ card, imageOverride }) {
 
 export default function AboutPage() {
   const [aboutSettings, setAboutSettings] = useState(INITIAL_DATA.settings);
+  const [isSynced, setIsSynced] = useState(false);
 
   useEffect(() => {
-    const snap = nextStore.getSnapshot();
-    if (snap?.settings) {
-      setAboutSettings(snap.settings);
-    }
-
-    nextStore.syncFirestore().then(() => {
-      const updated = nextStore.getSnapshot();
-      if (updated?.settings) {
-        setAboutSettings(updated.settings);
-      }
-    });
+    let active = true;
+    nextStore.syncFirestore()
+      .then(() => {
+        if (!active) return;
+        const updated = nextStore.getSnapshot();
+        if (updated?.settings) {
+          setAboutSettings(updated.settings);
+        }
+      })
+      .finally(() => {
+        if (active) setIsSynced(true);
+      });
+    return () => { active = false; };
   }, []);
 
-  const heroImage = aboutSettings.aboutHeroImage || '/aryan-hero-up.png';
-  const avatarImage = aboutSettings.aboutAvatarImage || '/about/aryan-avatar.jpg';
-  const winnerImage = aboutSettings.aboutWinnerImage || '';
+  const heroImage = isSynced ? (aboutSettings.aboutHeroImage || '/aryan-hero-up.png') : '';
+  const avatarImage = isSynced ? (aboutSettings.aboutAvatarImage || '/about/aryan-avatar.jpg') : '';
+  const winnerImage = isSynced ? (aboutSettings.aboutWinnerImage || '') : '';
 
   return (
     <div className="about-page-wrapper">
@@ -92,15 +95,33 @@ export default function AboutPage() {
       <section className="about-hero-section">
         {/* Full-width stage with Aryan centered across the split */}
         <div className="about-hero-stage">
-          {/* Character fade-up entrance */}
-          <motion.img 
-            src={heroImage} 
-            alt="Aryan holding laptop" 
-            className="about-hero-full-img"
-            initial={{ opacity: 0, y: 55, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            transition={{ duration: 0.95, ease: premiumEase, delay: 0.08 }}
-          />
+          {/* Character fade-up entrance or clean skeleton while syncing */}
+          {!isSynced ? (
+            <div
+              aria-busy="true"
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: 320,
+                height: '78%',
+                borderRadius: '28px 28px 0 0',
+                background: 'rgba(15, 23, 42, 0.08)',
+              }}
+            />
+          ) : (
+            heroImage && (
+              <motion.img 
+                src={heroImage} 
+                alt="Aryan holding laptop" 
+                className="about-hero-full-img"
+                initial={{ opacity: 0, y: 55, x: "-50%" }}
+                animate={{ opacity: 1, y: 0, x: "-50%" }}
+                transition={{ duration: 0.95, ease: premiumEase, delay: 0.08 }}
+              />
+            )
+          )}
 
           {/* Camera Rule of Thirds grid lines overlay */}
           <motion.div 
@@ -784,11 +805,13 @@ export default function AboutPage() {
               transition={{ duration: 0.65, ease: premiumEase, delay: 0.2 }}
             >
               <div className="about-avatar-ring">
-                <img 
-                  src={avatarImage} 
-                  alt="Aryan" 
-                  className="about-avatar-img"
-                />
+                {avatarImage && (
+                  <img 
+                    src={avatarImage} 
+                    alt="Aryan" 
+                    className="about-avatar-img"
+                  />
+                )}
               </div>
               <span className="about-avatar-sparkle">✦</span>
             </motion.div>

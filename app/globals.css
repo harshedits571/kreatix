@@ -114,46 +114,75 @@ body {
   overflow-x: hidden;
 }
 
-/* Custom Cursor */
-@media (min-width: 769px) {
-  * {
-    cursor: none !important;
-  }
-}
-
-.cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 8px;
-  height: 8px;
-  background-color: #50B1FF;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 2147483647;
-}
-
+/* Normal System Cursor */
+.cursor-dot,
 .cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 32px;
-  height: 32px;
-  border: 1.5px solid #000000;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 2147483646;
+  display: none !important;
 }
 
-@media (max-width: 768px) {
-  * {
-    cursor: auto !important;
-  }
+/* Branded Splash Screen (GPU-light, no backdrop-filter) */
+.kreatix-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+}
 
-  .cursor-dot,
-  .cursor-ring {
-    display: none !important;
+.kreatix-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.kreatix-splash-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.kreatix-splash-wordmark {
+  font-family: var(--font-heading), var(--font-sans), sans-serif;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #0F172A;
+}
+
+.kreatix-splash-bar-track {
+  width: 148px;
+  height: 4px;
+  border-radius: 999px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+
+.kreatix-splash-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: #50B1FE;
+  transform-origin: left center;
+}
+
+/* Lightweight CSS Skeleton Shimmer */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
   }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-box {
+  background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
 }
 
 /* Premium Mesh Gradient Background with Animated Glow Orbs */
@@ -172,9 +201,6 @@ body {
   position: absolute;
   border-radius: 50%;
   opacity: 0.75;
-  animation: floatOrb 22s infinite ease-in-out alternate;
-  will-change: transform;
-  transform: translateZ(0);
   pointer-events: none;
 }
 
@@ -602,12 +628,12 @@ section {
 
 .hero-ref-track-offset {
   margin-left: -120px;
-  animation-duration: 45s !important;
+  animation-duration: 45s;
 }
 
 .hero-ref-track-offset-3 {
   margin-left: -60px;
-  animation-duration: 38s !important;
+  animation-duration: 38s;
 }
 
 .hero-ref-thumb {
@@ -2555,9 +2581,7 @@ section {
 .booking-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: rgba(15, 23, 42, 0.72);
   z-index: 10000;
   display: flex;
   align-items: center;
@@ -2921,9 +2945,7 @@ section {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 15, 29, 0.85);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: rgba(10, 15, 29, 0.88);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3795,9 +3817,7 @@ section {
 .admin-modal {
   position: fixed;
   inset: 0;
-  background: rgba(10, 15, 29, 0.75);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: rgba(10, 15, 29, 0.78);
   display: flex;
   align-items: flex-start;
   justify-content: center;

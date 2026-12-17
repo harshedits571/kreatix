@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MoveHorizontal, Sparkles } from 'lucide-react';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 function SingleBeforeAfterCard({ item }) {
   const [sliderPos, setSliderPos] = useState(50);
@@ -91,7 +92,18 @@ function SingleBeforeAfterCard({ item }) {
         onTouchStart={handleTouchStart}
       >
         {/* Concept (Wireframe Underneath) */}
-        <img src={item.beforeImg} alt="Concept" className="ba-image ba-image-before" loading="lazy" />
+        <img
+          src={getOptimizedImageUrl(item.beforeImg, 828, 80)}
+          alt="Concept"
+          className="ba-image ba-image-before"
+          loading="lazy"
+          decoding="async"
+          onError={(e) => {
+            if (e.currentTarget.dataset.fallbackApplied) return;
+            e.currentTarget.dataset.fallbackApplied = '1';
+            e.currentTarget.src = item.beforeImg;
+          }}
+        />
 
         {/* Final Render (Overlaid with slider width) */}
         <div 
@@ -102,11 +114,17 @@ function SingleBeforeAfterCard({ item }) {
           }}
         >
           <img 
-            src={item.afterImg} 
+            src={getOptimizedImageUrl(item.afterImg, 828, 80)} 
             alt="Final" 
             className="ba-image-after" 
             style={{ width: containerWidth ? `${containerWidth}px` : '100%' }}
-            loading="lazy" 
+            loading="lazy"
+            decoding="async"
+            onError={(e) => {
+              if (e.currentTarget.dataset.fallbackApplied) return;
+              e.currentTarget.dataset.fallbackApplied = '1';
+              e.currentTarget.src = item.afterImg;
+            }}
           />
         </div>
 

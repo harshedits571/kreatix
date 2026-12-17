@@ -1,6 +1,6 @@
 import '@/app/globals.css';
-import CustomCursor from '@/components/CustomCursor';
 import SmoothScroll from '@/components/SmoothScroll';
+import SplashScreen from '@/components/SplashScreen';
 import Script from 'next/script';
 import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION } from '@/lib/seo';
 
@@ -171,10 +171,8 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body suppressHydrationWarning>
-        {/* Premium Physics Cursor */}
-        <CustomCursor />
-
-        {/* Mesh Gradient Animated Background */}
+        <SplashScreen />
+        {/* Mesh Gradient Background */}
         <div className="gradient-bg">
           <div className="glow-orb orb-1"></div>
           <div className="glow-orb orb-2"></div>

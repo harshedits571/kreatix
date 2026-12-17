@@ -17,19 +17,22 @@ import LightboxModal from '@/components/LightboxModal';
 
 export default function HomePage() {
   const [data, setData] = useState(INITIAL_DATA);
+  const [isSynced, setIsSynced] = useState(false);
   const [modalItem, setModalItem] = useState(null);
   const [isBookingModal, setIsBookingModal] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    // Load local storage & sync with Firebase
-    const snap = nextStore.getSnapshot();
-    setData(snap);
-
-    nextStore.syncFirestore().then(() => {
-      setData(nextStore.getSnapshot());
-    });
+    let active = true;
+    nextStore.syncFirestore()
+      .then(() => {
+        if (active) {
+          setData(nextStore.getSnapshot());
+        }
+      })
+      .finally(() => {
+        if (active) setIsSynced(true);
+      });
+    return () => { active = false; };
   }, []);
 
   const handleOpenModal = (item) => {
@@ -67,18 +70,44 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Navbar />
-      <Hero 
-        settings={data.settings} 
-        row1={data.marqueeRow1} 
-        row2={data.marqueeRow2} 
-        row3={data.marqueeRow3}
-        onOpenModal={handleOpenModal} 
-      />
-      <ClientsMarquee clients={data.clients} />
-      <ProcessSection />
-      <BeforeAfterSection items={data.beforeAfter} />
-      <Testimonials testimonials={data.testimonials} />
-      <FaqSection faqs={data.faqs} />
+      {!isSynced ? (
+        <section className="hero-ref-section" aria-busy="true" style={{ minHeight: '88vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '120px 24px 60px' }}>
+          <div style={{ width: '100%', maxWidth: 1200, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, opacity: 0.45, marginBottom: 42 }}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="skeleton-box" style={{ aspectRatio: '16/9', borderRadius: 14 }} />
+            ))}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, width: '100%', maxWidth: 680 }}>
+            <div className="skeleton-box" style={{ width: 200, height: 32, borderRadius: 999 }} />
+            <div className="skeleton-box" style={{ width: '88%', height: 52, borderRadius: 12 }} />
+            <div className="skeleton-box" style={{ width: '62%', height: 22, borderRadius: 8 }} />
+            <div style={{ display: 'flex', gap: 12, marginTop: 10 }}>
+              <div className="skeleton-box" style={{ width: 150, height: 46, borderRadius: 999 }} />
+              <div className="skeleton-box" style={{ width: 140, height: 46, borderRadius: 999 }} />
+            </div>
+          </div>
+          <div style={{ width: '100%', maxWidth: 1200, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, opacity: 0.45, marginTop: 42 }}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="skeleton-box" style={{ aspectRatio: '16/9', borderRadius: 14 }} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <>
+          <Hero 
+            settings={data.settings} 
+            row1={data.marqueeRow1} 
+            row2={data.marqueeRow2} 
+            row3={data.marqueeRow3}
+            onOpenModal={handleOpenModal} 
+          />
+          <ClientsMarquee clients={data.clients} />
+          <ProcessSection />
+          <BeforeAfterSection items={data.beforeAfter} />
+          <Testimonials testimonials={data.testimonials} />
+          <FaqSection faqs={data.faqs} />
+        </>
+      )}
       <Footer />
 
       <LightboxModal 

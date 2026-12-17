@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import { nextStore, INITIAL_DATA } from '@/lib/store';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import LightboxModal from '@/components/LightboxModal';
@@ -56,10 +57,10 @@ const BASE_CATEGORIES = [
 
 export default function WorkPage() {
   const [data, setData] = useState(INITIAL_DATA);
+  const [isSynced, setIsSynced] = useState(false);
   const [activeCategory, setActiveCategory] = useState('IRL');
   const [modalItem, setModalItem] = useState(null);
   const [isBookingModal, setIsBookingModal] = useState(false);
-  const [mounted, setMounted] = useState(false);
 
   // Form State for "Work With Me"
   const [formData, setFormData] = useState({
@@ -73,13 +74,15 @@ export default function WorkPage() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const snap = nextStore.getSnapshot();
-    if (snap) setData(snap);
-
-    nextStore.syncFirestore().then(() => {
-      setData(nextStore.getSnapshot());
-    });
+    let active = true;
+    nextStore.syncFirestore()
+      .then(() => {
+        if (active) setData(nextStore.getSnapshot());
+      })
+      .finally(() => {
+        if (active) setIsSynced(true);
+      });
+    return () => { active = false; };
   }, []);
 
   const handleOpenModal = (item) => {
@@ -175,6 +178,32 @@ export default function WorkPage() {
     <main style={{ backgroundColor: '#F8FAFC', minHeight: '100vh', overflowX: 'hidden' }}>
       <Navbar />
 
+      {!isSynced ? (
+        <section className="work-page-hero" aria-busy="true" style={{ paddingTop: 130, paddingBottom: 60 }}>
+          <div className="container" style={{ maxWidth: 1240, margin: '0 auto', padding: '0 24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 42 }}>
+              {[110, 130, 95, 105, 100, 115].map((w, idx) => (
+                <div key={idx} className="skeleton-box" style={{ width: w, height: 40, borderRadius: 999 }} />
+              ))}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
+              {[0, 1, 2, 3, 4, 5].map((idx) => (
+                <div key={idx} style={{ background: '#FFFFFF', borderRadius: 18, padding: 14, border: '1px solid #E2E8F0' }}>
+                  <div className="skeleton-box" style={{ aspectRatio: '16/9', borderRadius: 12, marginBottom: 14 }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className="skeleton-box" style={{ width: 36, height: 36, borderRadius: '50%' }} />
+                    <div style={{ flex: 1 }}>
+                      <div className="skeleton-box" style={{ width: '75%', height: 14, borderRadius: 6, marginBottom: 6 }} />
+                      <div className="skeleton-box" style={{ width: '45%', height: 12, borderRadius: 6 }} />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : (
+      <>
       {/* ==========================================================================
          PORTFOLIO GALLERY
          ========================================================================== */}
@@ -263,7 +292,17 @@ export default function WorkPage() {
                     onClick={() => handleOpenModal(item)}
                   >
                     <div className="work-thumb-wrapper">
-                      <img src={item.image} alt={item.title} loading="lazy" />
+                      <img
+                        src={getOptimizedImageUrl(item.image, 640, 80)}
+                        alt={item.title}
+                        loading="lazy"
+                        decoding="async"
+                        onError={(e) => {
+                          if (e.currentTarget.dataset.fallbackApplied) return;
+                          e.currentTarget.dataset.fallbackApplied = '1';
+                          e.currentTarget.src = item.image;
+                        }}
+                      />
                     </div>
                     
                     <div className="work-meta-row">
@@ -344,7 +383,7 @@ export default function WorkPage() {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             suppressHydrationWarning
           >
-            {mounted ? (
+            {isSynced ? (
               <form onSubmit={handleFormSubmit} suppressHydrationWarning>
                 
                 {/* Name */}
@@ -463,6 +502,8 @@ export default function WorkPage() {
 
         </div>
       </section>
+      </>
+      )}
 
       {/* Footer */}
       <Footer />

@@ -84,6 +84,10 @@ export default function SmoothScroll({ children }) {
     };
   }, []);
 
+  if (isAdmin) {
+    return <>{children}</>;
+  }
+
   return (
     <>
       {/* Top Scroll Progress Indicator */}

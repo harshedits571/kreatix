@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { getOptimizedImageUrl } from '@/lib/imageUrl';
 
 export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpenModal }) {
   // Ensure robust fallback data for marquee rows
@@ -10,10 +11,21 @@ export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpen
   const safeRow2 = row2 && row2.length > 0 ? row2 : safeRow1;
   const safeRow3 = row3 && row3.length > 0 ? row3 : safeRow1;
 
-  // Quadruple rows for continuous seamless infinite loop
-  const dupRow1 = [...safeRow1, ...safeRow1, ...safeRow1, ...safeRow1];
-  const dupRow2 = [...safeRow2, ...safeRow2, ...safeRow2, ...safeRow2];
-  const dupRow3 = [...safeRow3, ...safeRow3, ...safeRow3, ...safeRow3];
+  // Ensure enough copies for a seamless -50% loop even with few images
+  const buildLoop = (items) => {
+    if (!items || items.length === 0) return [];
+    const repeats = items.length <= 2 ? 8 : items.length <= 4 ? 6 : 4;
+    return Array.from({ length: repeats }, () => items).flat();
+  };
+
+  const dupRow1 = buildLoop(safeRow1);
+  const dupRow2 = buildLoop(safeRow2);
+  const dupRow3 = buildLoop(safeRow3);
+
+  // Constant pixels-per-second speed regardless of image count (-50% = half the duplicated track)
+  const durationRow1 = `${Math.max((dupRow1.length / 2) * 4.2, 12)}s`;
+  const durationRow2 = `${Math.max((dupRow2.length / 2) * 4.5, 12)}s`;
+  const durationRow3 = `${Math.max((dupRow3.length / 2) * 3.8, 12)}s`;
 
   const handleScrollTo = (e, id) => {
     e.preventDefault();
@@ -55,40 +67,79 @@ export default function Hero({ settings, row1 = [], row2 = [], row3 = [], onOpen
       {/* 3-Row Background Scrolling Marquee */}
       <div className="hero-ref-marquee-wrapper" aria-hidden="true">
         {/* Row 1: Top scrolling row */}
-        <div className="hero-ref-track row-right-to-left">
+        <div
+          className="hero-ref-track row-right-to-left"
+          style={{ animationDuration: durationRow1 }}
+        >
           {dupRow1.map((item, idx) => (
             <div 
               className="hero-ref-thumb" 
               key={`h-r1-${item.id}-${idx}`}
               onClick={() => handleCardClick(item)}
             >
-              <img src={item.img} alt={item.title} loading="eager" />
+              <img
+                src={getOptimizedImageUrl(item.img, 640, 75)}
+                alt={item.title}
+                loading="eager"
+                decoding="async"
+                onError={(e) => {
+                  if (e.currentTarget.dataset.fallbackApplied) return;
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.src = item.img;
+                }}
+              />
             </div>
           ))}
         </div>
 
         {/* Row 2: Middle scrolling row (Offset) */}
-        <div className="hero-ref-track row-left-to-right hero-ref-track-offset">
+        <div
+          className="hero-ref-track row-left-to-right hero-ref-track-offset"
+          style={{ animationDuration: durationRow2 }}
+        >
           {dupRow2.map((item, idx) => (
             <div 
               className="hero-ref-thumb" 
               key={`h-r2-${item.id}-${idx}`}
               onClick={() => handleCardClick(item)}
             >
-              <img src={item.img} alt={item.title} loading="eager" />
+              <img
+                src={getOptimizedImageUrl(item.img, 640, 75)}
+                alt={item.title}
+                loading="eager"
+                decoding="async"
+                onError={(e) => {
+                  if (e.currentTarget.dataset.fallbackApplied) return;
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.src = item.img;
+                }}
+              />
             </div>
           ))}
         </div>
 
         {/* Row 3: Bottom scrolling row (Offset) */}
-        <div className="hero-ref-track row-right-to-left hero-ref-track-offset-3">
+        <div
+          className="hero-ref-track row-right-to-left hero-ref-track-offset-3"
+          style={{ animationDuration: durationRow3 }}
+        >
           {dupRow3.map((item, idx) => (
             <div 
               className="hero-ref-thumb" 
               key={`h-r3-${item.id}-${idx}`}
               onClick={() => handleCardClick(item)}
             >
-              <img src={item.img} alt={item.title} loading="eager" />
+              <img
+                src={getOptimizedImageUrl(item.img, 640, 75)}
+                alt={item.title}
+                loading="eager"
+                decoding="async"
+                onError={(e) => {
+                  if (e.currentTarget.dataset.fallbackApplied) return;
+                  e.currentTarget.dataset.fallbackApplied = '1';
+                  e.currentTarget.src = item.img;
+                }}
+              />
             </div>
           ))}
         </div>
